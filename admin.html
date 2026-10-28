@@ -5844,7 +5844,7 @@ async function _doActualSaveAirLog(){
     if(!res.ok){var errText=await res.text();throw new Error(errText);}
     showToast('저장 완료');
     if(alMode==='new')updateAirlogStatusChip(date);
-    if(alMode==='edit')_alAutoUpdateNextDayPrev(date,records);
+    _alAutoUpdateNextDayPrev(date,records); // 신규·수정 모두 다음 기록 전일검침 재계산
   }catch(e){console.error(e);showToast('저장 실패: '+e.message);}
   btn.disabled=false;btn.textContent=alMode==='edit'?'수정 저장':'저장';
 }
@@ -5865,7 +5865,7 @@ async function _alAutoUpdateNextDayPrev(date,savedRecords){
   var toUpdate=items.filter(function(x){
     if(!x.next)return false;
     var curPrev=x.next.power_prev!=null?parseFloat(x.next.power_prev):null;
-    return curPrev==null||curPrev!==x.newToday;
+    return curPrev==null||Math.abs(curPrev-x.newToday)>=0.005; // 실수 비교 오차로 불필요한 갱신 방지
   });
   if(!toUpdate.length)return;
   try{
@@ -7506,6 +7506,15 @@ function router(){
   }
 
   showTab(page);
+
+  // airlog 날짜 딥링크: #airlog?date=YYYY-MM-DD → 조회·수정 모드로 해당일 조회
+  if(page==='airlog'&&params.date&&/^\d{4}-\d{2}-\d{2}$/.test(params.date)){
+    setAirlogMode('edit');
+    var _alDateEl=document.getElementById('al-input-date');
+    if(_alDateEl)_alDateEl.value=params.date;
+    _alUpdateNextBtn(params.date);
+    queryAirLog();
+  }
 }
 
 window.addEventListener('hashchange',router);

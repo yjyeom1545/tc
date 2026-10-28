@@ -96,6 +96,16 @@
   .hidden{display:none;}
   .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f2744;color:#fff;font-size:12.5px;font-weight:600;padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .2s;z-index:300;}
   .toast.show{opacity:1;}
+  /* ── ④ SEMS ↔ 웹 대조 ── */
+  .sum-grid.g5{grid-template-columns:repeat(5,1fr);}
+  @media(max-width:640px){.sum-grid.g5{grid-template-columns:repeat(2,1fr);}}
+  .ngbar{display:flex;align-items:center;justify-content:space-between;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 14px;font-size:12.5px;color:#b91c1c;font-weight:600;}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px;}
+  .chip{font-family:inherit;font-size:12px;font-weight:600;padding:5px 12px;border:1px solid #e8ecf0;border-radius:20px;background:#fff;color:#6b7280;cursor:pointer;}
+  .chip.on{background:#0f2744;color:#fff;border-color:#0f2744;}
+  .chip .c{margin-left:4px;opacity:.75;}
+  tr.cmp-row{cursor:pointer;} tr.cmp-row:hover td{background:#f8fafc;}
+  .dif{color:#dc2626;font-weight:700;}
 </style>
 </head>
 <body>
@@ -207,6 +217,52 @@
         </div>
       </div>
       <div class="note">이상 데이터는 채우기에서 제외됩니다. 고정값(조사년도·배출구ID·방지시설·적산전력계 등)은 SEMS 양식 값을 그대로 두고, 시스템은 입력칸만 채웁니다. 매달 SEMS에서 양식을 내려받아 여기에 올리시면 됩니다.</div>
+    </div>
+    <div class="card" id="cmpCard">
+      <div class="card-h"><span class="n">4</span> SEMS ↔ 웹 대기운영기록 대조 <span class="sub">SEMS에서 내려받은 목록을 올리면 일자·배출구별로 웹 기록과 대조합니다</span></div>
+      <div class="exp-grid">
+        <div class="exp-box">
+          <div class="t">배출구 가동시간 목록</div><div class="d">SEMS 배출구 가동시간 조회 목록 (가동시간 시·분 대조)</div>
+          <input type="file" id="fileCmpOp" accept=".xlsx" style="display:none;">
+          <div class="dropzone" id="dzCmpOp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            <div class="dz-txt" id="dzCmpOpTxt">xlsx 파일을 끌어다 놓거나 클릭해서 선택</div>
+          </div>
+        </div>
+        <div class="exp-box">
+          <div class="t">시설운전조회 목록</div><div class="d">SEMS 시설운전조회 목록 (전일·당일 검침, 사용량 대조)</div>
+          <input type="file" id="fileCmpPw" accept=".xlsx" style="display:none;">
+          <div class="dropzone" id="dzCmpPw">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+            <div class="dz-txt" id="dzCmpPwTxt">xlsx 파일을 끌어다 놓거나 클릭해서 선택</div>
+          </div>
+        </div>
+      </div>
+      <div class="toolbar" style="margin:12px 0 0;">
+        <span style="font-size:12px;color:#6b7280;font-weight:600;">대조 기간</span>
+        <input type="date" id="cmpFrom"><span style="color:#9ca3af;">~</span><input type="date" id="cmpTo">
+        <button class="btn btn-ghost" id="cmpAllBtn" disabled>파일 전체 기간</button>
+        <button class="btn btn-navy" id="cmpRunBtn" disabled>대조 실행</button>
+        <span id="cmpMsg" style="font-size:12px;color:#6b7280;"></span>
+      </div>
+      <div id="cmpResult" class="hidden" style="margin-top:16px;">
+        <div class="sum-grid g5">
+          <div class="sum total"><div class="num" id="k-total">0</div><div class="lbl">대조 건수</div></div>
+          <div class="sum ok"><div class="num" id="k-ok">0</div><div class="lbl">일치</div></div>
+          <div class="sum err"><div class="num" id="k-diff">0</div><div class="lbl">값 불일치</div></div>
+          <div class="sum chk"><div class="num" id="k-noweb">0</div><div class="lbl">웹 미입력</div></div>
+          <div class="sum chk"><div class="num" id="k-nosems">0</div><div class="lbl">SEMS 미등록</div></div>
+        </div>
+        <div id="cmpBanner" style="margin-top:14px;"></div>
+        <div class="chips" id="cmpChips"></div>
+        <div class="tbl-scroll">
+          <table><thead><tr>
+            <th>일자</th><th>배출구</th><th>구분</th><th>판정</th><th>SEMS 값</th><th>웹 값</th><th>다른 항목</th>
+          </tr></thead><tbody id="cmpBody"></tbody></table>
+        </div>
+        <div class="clean hidden" id="cmpClean">✓ 해당 항목이 없습니다.</div>
+        <div class="note">행을 클릭하면 대기운영기록(조회·수정)이 새 탭으로 열립니다. 웹 반영 시작일 이전 날짜와 운영상태(status)는 대조하지 않으며, 가동 0분·사용량 0인 날은 휴무일로 일치 처리합니다.</div>
+      </div>
     </div>
   </div>
 </div>
@@ -391,6 +447,214 @@ setupDropzone('dzOut','dzOutTxt','fileOut');
 setupDropzone('dzFac','dzFacTxt','fileFac');
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>e.preventDefault());
+/* ── ④ SEMS ↔ 웹 대기운영기록 대조 ── */
+const WEB_START={default:'2026-04-01',9:'2026-07-07'};
+const webStartOf=f=>WEB_START[f]||WEB_START.default;
+const CMP={op:null,pw:null}; // 파일 파싱 결과 {rows,min,max,name}
+let CMP_RES=[], cmpFilter='todo';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const hk=h=>String(h==null?'':h).replace(/\s/g,'');
+function numOf(v){if(v==null)return null;const s=String(v).replace(/,/g,'').trim();if(s==='')return null;const n=Number(s);return isNaN(n)?null:n;}
+function isoOf(v){
+  if(v==null||v==='')return null;
+  if(typeof v==='number'&&v<100000){const p=XLSX.SSF.parse_date_code(v);return p?`${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')}`:null;}
+  const d=String(v).replace(/\D/g,'');
+  return d.length>=8?`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`:null;
+}
+function hhmm(v){
+  if(v==null||v==='')return '';
+  if(typeof v==='number'&&v>=0&&v<1){const t=Math.round(v*1440);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
+  const s=String(v).trim();const m=s.match(/(\d{1,2}):(\d{2})/);
+  if(m)return m[1].padStart(2,'0')+':'+m[2];
+  const d=s.replace(/\D/g,'');
+  if(d.length===3||d.length===4){const x=d.padStart(4,'0');return x.slice(0,2)+':'+x.slice(2);}
+  if(d.length>=12)return d.slice(8,10)+':'+d.slice(10,12);
+  return s;
+}
+const fmtMin=m=>m==null?'—':`${Math.floor(m/60)}시간 ${m%60}분`;
+const fmtPw=v=>v==null?'—':String(+Number(v).toFixed(3));
+
+/* 헤더 행('배출구명' 셀이 있는 행)을 찾아 파일 종류 판별·파싱 */
+async function parseSemsList(file){
+  const wb=await readXlsx(file);const ws=wb.Sheets[wb.SheetNames[0]];
+  const aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+  const hi=aoa.findIndex(r=>r&&r.some(c=>hk(c)==='배출구명'));
+  if(hi<0)throw new Error("헤더('배출구명')를 찾을 수 없습니다");
+  const H=aoa[hi].map(hk);const ci=n=>H.indexOf(n);
+  const kind=ci('가동시간(시간)')>=0?'op':(ci('전력검침량')>=0?'pw':null);
+  if(!kind)throw new Error("배출구 가동시간 목록 / 시설운전조회 목록이 아닙니다");
+  const C=kind==='op'
+    ?{date:ci('가동일자'),fno:ci('허가증상배출구번호'),name:ci('배출구명'),h:ci('가동시간(시간)'),m:ci('가동시간(분)'),start:ci('최초가동시간'),end:ci('최종종료시간'),stop:ci('가동중지시간합계')}
+    :{date:ci('운전일자'),fno:ci('허가증상배출구번호'),name:ci('배출구명'),prev:ci('전일전력량'),today:ci('전력검침량'),daily:ci('일일사용량')};
+  const g=(r,k)=>C[k]>=0?r[C[k]]:null;
+  const rows=[];
+  for(const r of aoa.slice(hi+1)){
+    if(!r)continue;const date=isoOf(g(r,'date'));if(!date)continue;
+    let fno=numOf(g(r,'fno'));if(fno==null)fno=fnoOf(g(r,'name'));if(fno==null)continue;
+    const base={date,fno,name:String(g(r,'name')||'')};
+    if(kind==='op')rows.push({...base,min:(numOf(g(r,'h'))||0)*60+(numOf(g(r,'m'))||0),start:hhmm(g(r,'start')),end:hhmm(g(r,'end')),stop:g(r,'stop')});
+    else rows.push({...base,prev:numOf(g(r,'prev')),today:numOf(g(r,'today')),daily:numOf(g(r,'daily'))});
+  }
+  if(!rows.length)throw new Error("데이터 행이 없습니다");
+  const ds=rows.map(r=>r.date).sort();
+  return {kind,rows,min:ds[0],max:ds[ds.length-1],name:file.name};
+}
+function cmpFileRange(){
+  const l=[CMP.op,CMP.pw].filter(Boolean);
+  return l.length?{min:l.map(x=>x.min).sort()[0],max:l.map(x=>x.max).sort().pop()}:null;
+}
+function cmpSyncUi(setDefault){
+  const r=cmpFileRange();
+  document.getElementById('cmpAllBtn').disabled=!r;document.getElementById('cmpRunBtn').disabled=!r;
+  if(r&&setDefault){document.getElementById('cmpFrom').value=r.max.slice(0,8)+'01';document.getElementById('cmpTo').value=r.max;}
+  const parts=[];if(CMP.op)parts.push(`가동시간 ${CMP.op.rows.length}행(${CMP.op.min}~${CMP.op.max})`);if(CMP.pw)parts.push(`시설운전 ${CMP.pw.rows.length}행(${CMP.pw.min}~${CMP.pw.max})`);
+  document.getElementById('cmpMsg').textContent=parts.join(' · ');
+}
+const CMP_INPUT={op:'fileCmpOp',pw:'fileCmpPw'};
+function setupCmpInput(myKind){
+  const inp=document.getElementById(CMP_INPUT[myKind]);
+  inp.addEventListener('change',async()=>{
+    const f=inp.files[0];if(!f)return;
+    try{
+      const res=await parseSemsList(f);
+      if(res.kind!==myKind){ // 다른 드롭존에 올린 경우 → 헤더 기준으로 올바른 드롭존으로 이동
+        const other=document.getElementById(CMP_INPUT[res.kind]);
+        const dt=new DataTransfer();dt.items.add(f);other.files=dt.files;other.dispatchEvent(new Event('change'));
+        inp.value='';inp.dispatchEvent(new Event('change'));
+        toast(res.kind==='op'?"배출구 가동시간 목록으로 분류했습니다":"시설운전조회 목록으로 분류했습니다");
+        return;
+      }
+      CMP[myKind]=res;cmpSyncUi(true);
+    }catch(e){
+      toast(f.name+": "+(e.message||e));
+      inp.value='';inp.dispatchEvent(new Event('change'));
+      CMP[myKind]=null;cmpSyncUi(false);
+    }
+  });
+}
+async function fetchWebLog(from,to){
+  const out=[];const PAGE=1000;
+  for(let i=0;;i+=PAGE){
+    const {data,error}=await sb.from("air_operation_log")
+      .select("log_date,facility_no,facility_type,start_time,end_time,operation_hours,power_prev,power_today,power_daily")
+      .gte("log_date",from).lte("log_date",to)
+      .order("log_date").order("facility_type").order("facility_no")
+      .range(i,i+PAGE-1);
+    if(error)throw error;
+    out.push(...(data||[]));
+    if(!data||data.length<PAGE)break;
+  }
+  return out;
+}
+const pwDiff=(a,b)=>(a==null&&b==null)?false:(a==null||b==null)?true:Math.abs(a-b)>=EPS;
+function compareSems(webRows,from,to){
+  const webOp={},webPw={},semsName={};
+  for(const w of webRows){
+    const k=String(w.log_date).slice(0,10)+"|"+Number(w.facility_no);
+    if(w.facility_type==='배출구')webOp[k]=w;else if(w.facility_type==='방지시설')webPw[k]=w;
+  }
+  [CMP.op,CMP.pw].filter(Boolean).forEach(x=>x.rows.forEach(r=>{if(r.name)semsName[r.fno]=semsName[r.fno]||r.name;}));
+  const nm=f=>semsName[f]||("배출구 "+f);
+  const res=[];let excluded=0;
+  const inRange=d=>d>=from&&d<=to;
+  if(CMP.op){
+    const seen=new Set();
+    for(const s of CMP.op.rows){
+      if(!inRange(s.date))continue;
+      if(s.date<webStartOf(s.fno)){excluded++;continue;}
+      const k=s.date+"|"+s.fno;seen.add(k);const w=webOp[k];
+      const sv={min:s.min,start:s.start,end:s.end,stop:s.stop};
+      if(!w){res.push({date:s.date,fno:s.fno,name:s.name||nm(s.fno),kind:'op',v:s.min===0?'일치':'웹 미입력',sems:sv,web:null,diffs:[]});continue;}
+      const wm=w.operation_hours==null?null:Math.round(Number(w.operation_hours)*60);
+      const same=wm==null?s.min===0:wm===s.min;
+      res.push({date:s.date,fno:s.fno,name:s.name||nm(s.fno),kind:'op',v:same?'일치':'불일치',sems:sv,web:{min:wm,start:hhmm(w.start_time),end:hhmm(w.end_time)},diffs:same?[]:['가동시간']});
+    }
+    for(const [k,w] of Object.entries(webOp)){
+      const [d,f]=k.split("|");const fno=Number(f);
+      if(seen.has(k)||!inRange(d)||d<CMP.op.min||d>CMP.op.max||d<webStartOf(fno))continue;
+      const wm=w.operation_hours==null?null:Math.round(Number(w.operation_hours)*60);
+      if(!wm)continue; // 웹도 가동 0분(휴무) → 일치로 간주, 표시 생략
+      res.push({date:d,fno,name:nm(fno),kind:'op',v:'SEMS 미등록',sems:null,web:{min:wm,start:hhmm(w.start_time),end:hhmm(w.end_time)},diffs:[]});
+    }
+  }
+  if(CMP.pw){
+    const seen=new Set();
+    for(const s of CMP.pw.rows){
+      if(!inRange(s.date))continue;
+      if(s.date<webStartOf(s.fno)){excluded++;continue;}
+      const k=s.date+"|"+s.fno;seen.add(k);const w=webPw[k];
+      const sv={prev:s.prev,today:s.today,daily:s.daily};
+      if(!w){res.push({date:s.date,fno:s.fno,name:s.name||nm(s.fno),kind:'pw',v:(!s.daily)?'일치':'웹 미입력',sems:sv,web:null,diffs:[]});continue;}
+      const wv={prev:numOf(w.power_prev),today:numOf(w.power_today),daily:numOf(w.power_daily)};
+      const diffs=[];
+      if(wv.prev==null||pwDiff(s.prev,wv.prev))diffs.push('전일전력량');
+      if(wv.today==null||pwDiff(s.today,wv.today))diffs.push('전력검침량');
+      if(wv.daily==null||pwDiff(s.daily,wv.daily))diffs.push('일일사용량');
+      res.push({date:s.date,fno:s.fno,name:s.name||nm(s.fno),kind:'pw',v:diffs.length?'불일치':'일치',sems:sv,web:wv,diffs});
+    }
+    for(const [k,w] of Object.entries(webPw)){
+      const [d,f]=k.split("|");const fno=Number(f);
+      if(seen.has(k)||!inRange(d)||d<CMP.pw.min||d>CMP.pw.max||d<webStartOf(fno))continue;
+      const wv={prev:numOf(w.power_prev),today:numOf(w.power_today),daily:numOf(w.power_daily)};
+      if(!wv.daily)continue; // 웹도 사용량 0(휴무) → 일치로 간주, 표시 생략
+      res.push({date:d,fno,name:nm(fno),kind:'pw',v:'SEMS 미등록',sems:null,web:wv,diffs:[]});
+    }
+  }
+  res.sort((a,b)=>a.date.localeCompare(b.date)||a.fno-b.fno||a.kind.localeCompare(b.kind));
+  return {res,excluded};
+}
+async function runCompare(){
+  const from=document.getElementById('cmpFrom').value,to=document.getElementById('cmpTo').value;
+  if(!from||!to||from>to){toast("대조 기간을 확인하세요");return;}
+  const btn=document.getElementById('cmpRunBtn'),msg=document.getElementById('cmpMsg');
+  btn.disabled=true;msg.textContent="웹 기록 조회 중…";
+  try{
+    const web=await fetchWebLog(from,to);
+    const {res,excluded}=compareSems(web,from,to);
+    CMP_RES=res;cmpFilter='todo';
+    msg.textContent=`${from} ~ ${to} · 웹 ${web.length}행 조회`+(excluded?` · 웹 반영 시작일 이전 ${excluded}건 대조 제외`:'');
+    renderCompare();
+  }catch(e){msg.textContent="조회 오류: "+(e.message||e);}
+  btn.disabled=false;
+}
+const CMP_FILTERS=[
+  {id:'todo',lbl:'조치 필요',fn:r=>r.v!=='일치'},
+  {id:'op',lbl:'가동시간 불일치',fn:r=>r.v==='불일치'&&r.kind==='op'},
+  {id:'pw',lbl:'전력검침 불일치',fn:r=>r.v==='불일치'&&r.kind==='pw'},
+  {id:'noweb',lbl:'웹 미입력',fn:r=>r.v==='웹 미입력'},
+  {id:'nosems',lbl:'SEMS 미등록',fn:r=>r.v==='SEMS 미등록'}];
+function cmpCell(r,side){
+  const x=r[side];if(!x)return '<span style="color:#9ca3af;">—</span>';
+  const d=n=>side==='web'&&r.diffs.includes(n);
+  const w=(on,t)=>on?`<b class="dif">${t}</b>`:t;
+  if(r.kind==='op'){
+    const t=(x.start||x.end)?` <span class="why">${esc(x.start)}~${esc(x.end)}</span>`:'';
+    const st=(x.stop!=null&&/[1-9]/.test(String(x.stop)))?` <span class="why">중지 ${esc(x.stop)}</span>`:'';
+    return w(d('가동시간'),fmtMin(x.min))+t+st;
+  }
+  return `전일 ${w(d('전일전력량'),fmtPw(x.prev))} · 당일 ${w(d('전력검침량'),fmtPw(x.today))} · 사용 ${w(d('일일사용량'),fmtPw(x.daily))}`;
+}
+function renderCompare(){
+  document.getElementById('cmpResult').classList.remove('hidden');
+  const cnt=v=>CMP_RES.filter(r=>r.v===v).length;
+  const nOk=cnt('일치'),nDiff=cnt('불일치'),nNoWeb=cnt('웹 미입력'),nNoSems=cnt('SEMS 미등록'),nBad=CMP_RES.length-nOk;
+  set('k-total',CMP_RES.length);set('k-ok',nOk);set('k-diff',nDiff);set('k-noweb',nNoWeb);set('k-nosems',nNoSems);
+  document.getElementById('cmpBanner').innerHTML=!CMP_RES.length?'<div class="ngbar"><span>대조할 데이터가 없습니다 — 기간을 확인하세요</span></div>'
+    :nBad?`<div class="ngbar"><span>✕ SEMS와 웹 기록이 <b>${nBad}</b>건 다릅니다</span></div>`
+    :`<div class="okbar"><span>✓ ${CMP_RES.length}건 전부 일치 — SEMS와 웹 기록이 같습니다</span></div>`;
+  document.getElementById('cmpChips').innerHTML=CMP_FILTERS.map(f=>`<button class="chip${f.id===cmpFilter?' on':''}" data-f="${f.id}">${f.lbl}<span class="c">${CMP_RES.filter(f.fn).length}</span></button>`).join('');
+  const rows=CMP_RES.filter(CMP_FILTERS.find(f=>f.id===cmpFilter).fn);
+  const pill={'일치':'ok','불일치':'err','웹 미입력':'chk','SEMS 미등록':'chk'};
+  document.getElementById('cmpBody').innerHTML=rows.map(r=>`<tr class="cmp-row" data-date="${r.date}"><td class="mut">${r.date}</td><td>${r.fno}. ${esc(r.name)}</td><td><span class="kind">${r.kind==='op'?'가동시간':'전력검침'}</span></td><td><span class="pill ${pill[r.v]}">${r.v}</span></td><td>${cmpCell(r,'sems')}</td><td>${cmpCell(r,'web')}</td><td class="why">${r.diffs.join(', ')||(r.v==='웹 미입력'?'웹 기록 없음':r.v==='SEMS 미등록'?'SEMS 기록 없음':'')}</td></tr>`).join('');
+  document.getElementById('cmpClean').classList.toggle('hidden',rows.length>0);
+}
+setupDropzone('dzCmpOp','dzCmpOpTxt','fileCmpOp');
+setupDropzone('dzCmpPw','dzCmpPwTxt','fileCmpPw');
+setupCmpInput('op');setupCmpInput('pw');
+document.getElementById('cmpAllBtn').addEventListener('click',()=>{const r=cmpFileRange();if(r){document.getElementById('cmpFrom').value=r.min;document.getElementById('cmpTo').value=r.max;}});
+document.getElementById('cmpRunBtn').addEventListener('click',runCompare);
+document.getElementById('cmpChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cmpFilter=b.dataset.f;renderCompare();});
+document.getElementById('cmpBody').addEventListener('click',e=>{const tr=e.target.closest('tr.cmp-row');if(tr)window.open('admin.html#airlog?date='+tr.dataset.date,'_blank');});
 </script>
 </body>
 </html>
