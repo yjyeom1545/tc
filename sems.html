@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SEMS 검증·내보내기 — TC 환경관리</title>
+<title>SEMS 검증 — TC 환경관리</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -152,7 +152,7 @@
       <nav class="tc-bc">
         <span class="tc-bc-home" onclick="location.href='admin.html#home'">TC 환경관리</span><span>›</span>
         <span class="tc-bc-home" onclick="location.href='admin.html#airlog'">대기운영기록</span><span>›</span>
-        <span class="tc-bc-cur">SEMS 검증·내보내기</span>
+        <span class="tc-bc-cur">SEMS 검증</span>
       </nav>
     </div>
     <div class="topbar-right">
@@ -161,8 +161,8 @@
   </div>
 
   <div class="content">
-    <div class="page-head"><div class="page-title">SEMS 검증 · 내보내기</div><span class="page-tag">교차검증 → 일괄등록 양식</span></div>
-    <p class="page-desc">배출구 가동시간 · 방지시설 전력검침 · 자가측정 실시일을 교차검증하고, SEMS 일괄등록 양식에 검증 완료 데이터를 채워 내보냅니다.</p>
+    <div class="page-head"><div class="page-title">SEMS 검증</div><span class="page-tag">교차검증 → SEMS 대조</span></div>
+    <p class="page-desc">배출구 가동시간 · 방지시설 전력검침 · 자가측정 실시일을 교차검증하고, SEMS 목록과 웹 대기운영기록을 대조합니다.</p>
 
     <div class="toolbar">
       <div class="seg"><button class="on" id="mDay">일별</button><button id="mMon">월별</button></div>
@@ -219,7 +219,7 @@
       <div class="note">이상 데이터는 채우기에서 제외됩니다. 고정값(조사년도·배출구ID·방지시설·적산전력계 등)은 SEMS 양식 값을 그대로 두고, 시스템은 입력칸만 채웁니다. 매달 SEMS에서 양식을 내려받아 여기에 올리시면 됩니다.</div>
     </div>
     <div class="card" id="cmpCard">
-      <div class="card-h"><span class="n">4</span> SEMS ↔ 웹 대기운영기록 대조 <span class="sub">SEMS에서 내려받은 목록을 올리면 일자·배출구별로 웹 기록과 대조합니다</span></div>
+      <div class="card-h"><span class="n">3</span> SEMS ↔ 웹 대기운영기록 대조 <span class="sub">SEMS에서 내려받은 목록을 올리면 일자·배출구별로 웹 기록과 대조합니다</span></div>
       <div class="exp-grid">
         <div class="exp-box">
           <div class="t">배출구 가동시간 목록</div><div class="d">SEMS 배출구 가동시간 조회 목록 (가동시간 시·분 대조)</div>
@@ -269,6 +269,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
+const SHOW_SEMS_EXPORT=false; // SEMS 양식 내보내기 숨김 — 복구 시 true 로만 변경
 /* Supabase — admin.html 과 동일 (읽기 전용 조회) */
 const SB_URL='https://qaftipqwuhvbvzfqlhgu.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFhZnRpcHF3dWh2YnZ6ZnFsaGd1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ2MDE3NDEsImV4cCI6MjA5MDE3Nzc0MX0.6klc2PclN4YUIPq7R8AG-calKmnZYJflVfkpSYFFbNQ';
@@ -364,7 +365,7 @@ async function run(){
 }
 function render(label){
   const c={정상:0,이상:0,확인필요:0};RECORDS.forEach(r=>c[r.v]++);
-  document.getElementById('sumCard').style.display='';document.getElementById('badCard').style.display='';document.getElementById('expCard').style.display='';
+  document.getElementById('sumCard').style.display='';document.getElementById('badCard').style.display='';document.getElementById('expCard').style.display=SHOW_SEMS_EXPORT?'':'none';
   set('c-total',RECORDS.length);set('c-ok',c['정상']);set('c-err',c['이상']);set('c-chk',c['확인필요']);set('okCount',c['정상']);
   document.getElementById('sumSub').textContent="배출구 가동 + 방지시설 전력 + 자가측정 교차검증 · "+label;
   const bad=RECORDS.filter(r=>r.v!=='정상').sort((a,b)=>a.date.localeCompare(b.date));
