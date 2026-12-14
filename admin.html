@@ -485,139 +485,110 @@ tr.inspect-row.chk-sel td{background:#eff6ff !important;}
 <!-- 홈 대시보드 탭 -->
 <div id="tab-home" class="content">
 
-  <!-- Hello 헤더 -->
-  <div class="dh-hello">
+  <!-- 헤더 바 -->
+  <div class="dh-head">
     <div>
-      <h1 class="dh-hello-h">안녕하세요, <em id="dh-user-name">-</em> 님</h1>
-      <div class="dh-hello-sub" id="dh-date-str">-</div>
+      <div class="dh-head-path">홈</div>
+      <h1 class="dh-head-t">안전/환경 통합 대시보드</h1>
     </div>
-    <div class="dh-hello-meta">
-      <span class="dh-hello-dot"></span>
-      <span>실시간 동기화</span>
+    <div class="dh-head-r">
+      <span class="dh-head-time" id="dh-base-time">기준 -</span>
+      <span class="dh-head-sync"><span class="dh-head-dot"></span>실시간 동기화</span>
+      <button class="dh-head-btn" onclick="location.reload()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        새로고침
+      </button>
     </div>
   </div>
 
   <!-- KPI 4개 -->
   <div class="dh-kpi-row">
-    <div class="dh-kpi" id="kpi-card-air-prev" style="cursor:pointer;" onclick="location.hash='#airlog'">
-      <div class="dh-kpi-lbl">대기운영기록 미입력<span class="dh-kpi-lbl-tag" id="kpi-air-prev-tag">-월</span></div>
-      <div class="dh-kpi-val"><span id="kpi-air-prev">-</span><span class="u">일</span></div>
-      <div class="dh-kpi-tr neu" id="kpi-air-prev-sub"></div>
+    <div class="dh-kpi" id="kpi-card-air" data-st="none" onclick="location.hash='#airlog'">
+      <div class="dh-kpi-top"><span class="dh-kpi-lbl">대기운영기록 미입력</span><span class="dh-kpi-badge" id="kpi-air-badge">-</span></div>
+      <div class="dh-kpi-val"><span id="kpi-air-val">-</span><span class="u">일</span></div>
+      <div class="dh-kpi-sub" id="kpi-air-sub">&nbsp;</div>
     </div>
-    <div class="dh-kpi" id="kpi-card-air-curr" style="cursor:pointer;" onclick="location.hash='#airlog'">
-      <div class="dh-kpi-lbl">대기운영기록 미입력<span class="dh-kpi-lbl-tag" id="kpi-air-curr-tag">-월</span></div>
-      <div class="dh-kpi-val"><span id="kpi-air-curr">-</span><span class="u">일</span></div>
-      <div class="dh-kpi-tr neu" id="kpi-air-curr-sub"></div>
+    <div class="dh-kpi" id="kpi-card-insp" data-st="none" onclick="location.hash='#inspect'">
+      <div class="dh-kpi-top"><span class="dh-kpi-lbl">미개선 점검</span><span class="dh-kpi-badge" id="kpi-insp-badge">-</span></div>
+      <div class="dh-kpi-val"><span id="kpi-insp-val">-</span><span class="u">건</span></div>
+      <div class="dh-kpi-sub" id="kpi-insp-sub">&nbsp;</div>
     </div>
-    <div class="dh-kpi" id="kpi-card-waste" style="cursor:pointer;" onclick="location.hash='#waste-schedule'">
-      <div class="dh-kpi-lbl">배출 요청 필요<span class="dh-kpi-lbl-tag" id="kpi-waste-cnt-tag" style="display:none;"></span></div>
-      <div class="dh-kpi-val"><span id="kpi-waste-req">-</span><span class="u">건</span></div>
-      <div class="dh-kpi-tr neu" id="kpi-waste-sub"></div>
+    <div class="dh-kpi" id="kpi-card-waste" data-st="none" onclick="location.hash='#waste-storage'">
+      <div class="dh-kpi-top"><span class="dh-kpi-lbl">폐기물 배출 요청</span><span class="dh-kpi-badge" id="kpi-waste-badge">-</span></div>
+      <div class="dh-kpi-val"><span id="kpi-waste-val">-</span><span class="u">건</span></div>
+      <div class="dh-kpi-sub" id="kpi-waste-sub">&nbsp;</div>
     </div>
-    <div class="dh-kpi" id="kpi-card-filter" style="cursor:pointer;" onclick="location.hash='#filter'">
-      <div class="dh-kpi-lbl">필터 마지막 교체</div>
-      <div class="dh-kpi-val"><span id="kpi-filter-days">-</span><span class="u" id="kpi-filter-unit">일</span></div>
-      <div class="dh-kpi-tr neu" id="kpi-filter-sub"></div>
+    <div class="dh-kpi" id="kpi-card-filter" data-st="rec" onclick="location.hash='#filter'">
+      <div class="dh-kpi-top"><span class="dh-kpi-lbl">필터 최근 교체</span><span class="dh-kpi-badge">기록</span></div>
+      <div class="dh-kpi-val"><span id="kpi-filter-val">-</span><span class="u" id="kpi-filter-unit">일 경과</span></div>
+      <div class="dh-kpi-sub" id="kpi-filter-sub">&nbsp;</div>
     </div>
   </div>
 
-  <!-- Main grid: 대기운영기록 + 환경점검 요약 -->
-  <div class="dh-g-main">
-    <div class="dh-card" style="cursor:pointer;" onclick="location.hash='#airlog'">
+  <!-- 2행: 대기운영기록 입력 현황 + 폐기물 보관 현황 -->
+  <div class="dh-row2">
+    <div class="dh-card">
       <div class="dh-card-h">
-        <div class="dh-card-h-t">대기운영기록 입력 현황</div>
-        <div class="dh-card-h-s" id="dh-airlog-year">-</div>
-        <div class="dh-card-h-r">
-          <button class="dh-card-link" onclick="event.stopPropagation();location.hash='#airlog'">입력 페이지로 →</button>
-        </div>
+        <span class="dh-card-h-t">대기운영기록 입력 현황</span>
+        <span class="dh-card-h-s" id="dh-airlog-year">-</span>
+        <a class="dh-card-link" href="#airlog">입력 페이지 →</a>
       </div>
       <div class="dh-al">
-        <div class="dh-al-row">
+        <div class="dh-al-row" id="dh-al-head-row">
           <div class="dh-al-head label">항목</div>
-          <div class="dh-al-head">1월</div><div class="dh-al-head">2월</div><div class="dh-al-head">3월</div>
-          <div class="dh-al-head">4월</div><div class="dh-al-head">5월</div><div class="dh-al-head">6월</div>
-          <div class="dh-al-head">7월</div><div class="dh-al-head">8월</div><div class="dh-al-head">9월</div>
-          <div class="dh-al-head">10월</div><div class="dh-al-head">11월</div><div class="dh-al-head">12월</div>
         </div>
-        <div class="dh-al-row" id="dh-al-em-row">
-          <div class="dh-al-cell label">배출구 가동시간</div>
-        </div>
-        <div class="dh-al-row" id="dh-al-pr-row">
-          <div class="dh-al-cell label">방지시설 전력사용량</div>
-        </div>
-        <div class="dh-al-row" id="dh-al-sems-row">
-          <div class="dh-al-cell label">SEMS 등록</div>
-        </div>
+        <div class="dh-al-row" id="dh-al-em-row"><div class="dh-al-cell label">배출구 가동시간</div></div>
+        <div class="dh-al-row" id="dh-al-pr-row"><div class="dh-al-cell label">방지시설 전력사용량</div></div>
+        <div class="dh-al-row" id="dh-al-sems-row"><div class="dh-al-cell label">SEMS 등록</div></div>
       </div>
       <div class="dh-al-legend">
-        <div class="dh-lg"><span class="dh-dot done"></span> 입력 완료</div>
-        <div class="dh-lg"><span class="dh-dot progress"></span> 진행 중</div>
-        <div class="dh-lg"><span class="dh-dot none"></span> 미입력</div>
+        <span class="dh-lg"><span class="dh-dot done"></span>완료</span>
+        <span class="dh-lg"><span class="dh-dot progress"></span>진행 중</span>
+        <span class="dh-lg"><span class="dh-dot miss"></span>미입력</span>
+        <span class="dh-lg"><span class="dh-al-pre">–</span>시스템 도입 전</span>
       </div>
     </div>
 
     <div class="dh-card">
       <div class="dh-card-h">
-        <div class="dh-card-h-t">안전/환경 점검 요약</div>
-        <div class="dh-card-h-r">
-          <button class="dh-card-link" onclick="location.hash='#inspect'">상세 →</button>
-        </div>
+        <span class="dh-card-h-t">폐기물 보관 현황</span>
+        <span class="dh-card-h-s">보관률 높은 순</span>
+        <a class="dh-card-link" href="#waste-storage">전체 보기 →</a>
       </div>
-      <div class="dh-insp-mini">
-        <div class="dh-insp-box alert" onclick="location.hash='#inspect?filter=miss'" style="cursor:pointer;">
-          <div class="dh-insp-n alert" id="dh-insp-miss">-</div>
-          <div class="dh-insp-lbl">미개선 건수</div>
-        </div>
-        <div class="dh-insp-box">
-          <div class="dh-insp-n" id="dh-insp-rate">-</div>
-          <div class="dh-insp-lbl">누적 개선율</div>
-        </div>
-      </div>
-      <div class="dh-insp-eyebrow">최신 미개선</div>
-      <div id="dh-insp-list">
-        <div class="dh-insp-row"><span style="font-size:12px;color:#d1d5db;">로딩 중…</span></div>
-      </div>
+      <div class="dh-ws" id="dh-waste-bars"><div class="dh-empty">로딩 중…</div></div>
+      <div class="dh-ws-foot" id="dh-waste-next">&nbsp;</div>
     </div>
   </div>
 
-  <!-- Bottom 3-col -->
-  <div class="dh-g-bot">
-    <div class="dh-card" style="cursor:pointer;" onclick="location.hash='#waste-storage'">
-      <div class="dh-card-h">
-        <div class="dh-card-h-t">폐기물 보관 현황</div>
-        <div class="dh-card-h-s">보관률 높은 순</div>
-        <div class="dh-card-h-r"><button class="dh-card-link" onclick="event.stopPropagation();location.hash='#waste-storage'">전체 보기 →</button></div>
+  <!-- 3행: 안전/환경 점검 현황 -->
+  <div class="dh-card dh-insp">
+    <div class="dh-card-h">
+      <span class="dh-card-h-t">안전/환경 점검 현황</span>
+      <span class="dh-card-h-s" id="dh-insp-year">-</span>
+      <a class="dh-card-link" href="#inspect">점검 목록 →</a>
+    </div>
+    <div class="dh-insp-stats">
+      <div class="dh-insp-stat"><div class="dh-insp-stat-l">누적 개선율</div><div class="dh-insp-stat-v" id="dh-insp-rate">-</div></div>
+      <div class="dh-insp-stat"><div class="dh-insp-stat-l">올해 지적</div><div class="dh-insp-stat-v" id="dh-insp-year-cnt">-</div></div>
+      <div class="dh-insp-stat"><div class="dh-insp-stat-l">이번 달 지적</div><div class="dh-insp-stat-v" id="dh-insp-month-cnt">-</div></div>
+      <div class="dh-insp-stat"><div class="dh-insp-stat-l">평균 개선 소요</div><div class="dh-insp-stat-v" id="dh-insp-avg">-</div></div>
+    </div>
+    <div class="dh-insp-body">
+      <div class="dh-insp-chart">
+        <div class="dh-sec-t">월별 지적·개선<span class="dh-chart-lg"><span class="dh-sw" style="background:#bfd3f2"></span>지적<span class="dh-sw" style="background:#1d4ed8"></span>개선</span></div>
+        <div class="dh-mc" id="dh-insp-monthly"></div>
       </div>
-      <div id="dh-waste-bars">
-        <div class="dh-oil-row"><span style="font-size:12px;color:#d1d5db;">로딩 중…</span></div>
+      <div class="dh-insp-side">
+        <div class="dh-sec-t">공정별 지적 건수</div>
+        <div id="dh-insp-proc"></div>
+        <div class="dh-sec-t" style="margin-top:18px;">구분 비율</div>
+        <div class="dh-ratio" id="dh-insp-ratio-bar"></div>
+        <div class="dh-ratio-txt" id="dh-insp-ratio-txt">-</div>
       </div>
     </div>
-
-    <div class="dh-card" style="cursor:pointer;" onclick="location.hash='#waste-schedule'">
-      <div class="dh-card-h">
-        <div class="dh-card-h-t">배출 일정</div>
-        <div class="dh-card-h-r"><button class="dh-card-link" onclick="event.stopPropagation();location.hash='#waste-schedule'">전체 일정 →</button></div>
-      </div>
-      <div id="dh-sch-list">
-        <div class="dh-sch-row"><span style="font-size:12px;color:#d1d5db;">로딩 중…</span></div>
-      </div>
-    </div>
-
-    <div class="dh-card" id="notice-widget">
-      <div class="dh-card-h">
-        <div class="dh-card-h-t">공지</div>
-        <div class="dh-card-h-r">
-          <button id="notice-add-btn" onclick="openNoticeForm()" style="display:none;" class="dh-not-add">+ 작성</button>
-        </div>
-      </div>
-      <div id="notice-form" style="display:none;padding:12px 14px;border-bottom:1px solid var(--bd-1);background:#f8fafc;">
-        <textarea id="notice-input" placeholder="공지 내용 입력..." style="width:100%;height:100px;border:1px solid var(--bd-1);border-radius:6px;padding:8px;font-size:13px;font-family:inherit;resize:none;outline:none;box-sizing:border-box;color:var(--t-1);line-height:1.6;"></textarea>
-        <div style="display:flex;gap:8px;margin-top:8px;justify-content:flex-end;">
-          <button onclick="saveNotice()" style="padding:6px 16px;background:var(--navy-700);color:white;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">저장</button>
-          <button onclick="closeNoticeForm()" style="padding:6px 14px;background:white;color:var(--t-4);border:1px solid var(--bd-1);border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">취소</button>
-        </div>
-      </div>
-      <div id="notice-list" style="padding:0;">로딩 중...</div>
+    <div class="dh-insp-miss">
+      <div class="dh-sec-t">미개선 항목 <span id="dh-insp-miss-cnt" class="dh-sec-n"></span></div>
+      <div class="dh-scroll"><div id="dh-insp-miss-list"><div class="dh-empty">로딩 중…</div></div></div>
     </div>
   </div>
 
@@ -2495,7 +2466,7 @@ function showTab(tab){
 
 function loadCurrentTab(){
   try{
-    if(currentTab==='home'){loadDashboard();loadNotices();}
+    if(currentTab==='home')loadDashboard();
     else if(currentTab==='filter')loadFilterData();
     else if(currentTab==='waste-storage')loadWasteStorage();
     else if(currentTab==='waste-annual')loadWasteAnnual();
@@ -2516,28 +2487,28 @@ async function loadDashboard(){
   var days=['일','월','화','수','목','금','토'];
   var year=now.getFullYear();
   var curMonth=now.getMonth()+1;
-  var today=year+'-'+String(curMonth).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
-  var ym=year+'-'+String(curMonth).padStart(2,'0');
+  var pad2=function(n){return String(n).padStart(2,'0');};
+  var today=year+'-'+pad2(curMonth)+'-'+pad2(now.getDate());
+  var ym=year+'-'+pad2(curMonth);
   var prevMonth=curMonth===1?12:curMonth-1;
   var prevYear=curMonth===1?year-1:year;
-  var prevYm=prevYear+'-'+String(prevMonth).padStart(2,'0');
+  var prevYm=prevYear+'-'+pad2(prevMonth);
   var el=function(id){return document.getElementById(id);};
+  var escA=function(s){return escHtml(s).replace(/"/g,'&quot;');};
+  var setText=function(id,v){var e=el(id);if(e)e.textContent=v;};
 
-  // Hello 헤더
-  var displayName=currentUser?(currentUser.name||currentUser.username||'사용자'):'사용자';
-  var h=now.getHours();var mn=now.getMinutes();
-  var ampm=h<12?'오전':'오후';var h12=h===0?12:h>12?h-12:h;
-  if(el('dh-user-name'))el('dh-user-name').textContent=displayName;
-  if(el('dh-date-str'))el('dh-date-str').textContent=year+'년 '+curMonth+'월 '+now.getDate()+'일 ('+days[now.getDay()]+') · '+ampm+' '+h12+':'+String(mn).padStart(2,'0');
-  if(el('dh-airlog-year'))el('dh-airlog-year').textContent=year+'년';
+  // 헤더 기준 시각
+  setText('dh-base-time','기준 '+today+' ('+days[now.getDay()]+') '+pad2(now.getHours())+':'+pad2(now.getMinutes()));
+  setText('dh-airlog-year',year+'년');
+  setText('dh-insp-year',year+'년 누계');
 
   // 병렬 로드
   var results=await Promise.all([
     sb('air_operation_log','?log_date=gte.'+ym+'-01&facility_type=eq.방지시설&select=log_date,facility_no,power_today&order=log_date.asc'),
     sbPaged('air_operation_log','?log_date=gte.'+year+'-01-01&select=log_date,facility_type,sems_registered&order=log_date.asc'),
-    sb('inspection_records','?select=id,inspect_date,issue,status,category&order=inspect_date.desc'),
+    sb('inspection_records','?select=id,inspect_date,issue,status,category,process,completed_date&order=inspect_date.desc'),
     sb('waste_storage','?select=*&order=display_order.asc'),
-    sb('waste_schedule','?status=eq.scheduled&scheduled_date=gte.'+today+'&select=*&order=scheduled_date.asc&limit=5'),
+    sb('waste_schedule','?status=in.(scheduled,today)&scheduled_date=gte.'+today+'&select=scheduled_date,vendor_name,waste_type&order=scheduled_date.asc&limit=1'),
     sb('air_operation_log','?log_date=gte.'+prevYm+'-01&log_date=lt.'+ym+'-01&facility_type=eq.방지시설&select=log_date,facility_no,power_today'),
     sb('filter_records','?select=record_date&order=record_date.desc&limit=1'),
     sb('holidays','?is_active=eq.true&select=holiday_date')
@@ -2546,83 +2517,78 @@ async function loadDashboard(){
   var airlogYear=results[1]||[];
   var inspectAll=results[2]||[];
   var storageData=results[3]||[];
-  var wasteSchedule=results[4]||[];
+  var nextSchedule=(results[4]||[])[0]||null;
   var airlogPrevMonth=results[5]||[];
   var filterLatest=results[6]||[];
   var holidayDates=new Set((results[7]||[]).map(function(r){return r.holiday_date;}));
 
-  // ── 점검 변수 (환경점검 요약·알림칩에서 사용) ──
+  function fmtDateLocal(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+  // 날짜 문자열("YYYY-MM-DD") → 로컬 Date (UTC 오프셋 영향 제거)
+  function parseDateL(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+  function dowL(s){return parseDateL(s).getDay();}
+  function daysBetween(a,b){return Math.round((parseDateL(b)-parseDateL(a))/86400000);}
+  function isWorkday(d){var w=d.getDay();return w!==0&&w!==6&&!holidayDates.has(fmtDateLocal(d));}
+  // KPI 카드 상태: crit(조치 필요) / warn(주의) / ok(정상) / rec(기록)
+  var ST_LABEL={crit:'조치 필요',warn:'주의',ok:'정상',rec:'기록'};
+  function setKpi(cardId,badgeId,st){
+    var c=el(cardId);if(c)c.setAttribute('data-st',st);
+    setText(badgeId,ST_LABEL[st]||'-');
+  }
+
+  // ── 점검 공통 변수 ──
   var inspectMiss=inspectAll.filter(function(r){return r.status==='miss';});
   var inspHold=inspectAll.filter(function(r){return r.status==='hold';}).length;
   var inspDone=inspectAll.filter(function(r){return r.status==='done';}).length;
   var inspDenom=inspectAll.length-inspHold;
   var inspRate=inspDenom>0?Math.round(inspDone/inspDenom*100):0;
 
-  function fmtDateLocal(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-
-  // ── KPI 1: 대기운영기록 미입력 (전월) ── 로그인 사용자의 담당 구간(1~8/9) 기준, 관리자는 두 구간 중 하나라도 미입력이면 미입력
-  var airPrevMiss=0,prevFilledCount=0;
-  var prevPrMap={};
-  airlogPrevMonth.forEach(function(r){
-    if(r.power_today==null)return;
-    if(!prevPrMap[r.log_date])prevPrMap[r.log_date]={};
-    prevPrMap[r.log_date][r.facility_no]=r;
-  });
-  var pd=new Date(prevYear,prevMonth-1,1);var prevEnd=new Date(prevYear,prevMonth,0);
-  while(pd<=prevEnd){
-    var pdow=pd.getDay();
-    if(pdow!==0&&pdow!==6&&!holidayDates.has(fmtDateLocal(pd))){
-      var pds=fmtDateLocal(pd);
-      if(_alIsDayMissing(prevPrMap[pds]||{}))airPrevMiss++;else prevFilledCount++;
+  // ── KPI ① 대기운영기록 미입력 (이번 달 평일 기준, 전월은 보조 문구) ── 판정은 _alIsDayMissing (담당 구간 기준)
+  function countAirMiss(rows,start,end){
+    var map={};
+    rows.forEach(function(r){
+      if(r.power_today==null)return;
+      if(!map[r.log_date])map[r.log_date]={};
+      map[r.log_date][r.facility_no]=r;
+    });
+    var miss=0,filled=0;
+    for(var d=new Date(start);d<=end;d.setDate(d.getDate()+1)){
+      if(!isWorkday(d))continue;
+      if(_alIsDayMissing(map[fmtDateLocal(d)]||{}))miss++;else filled++;
     }
-    pd.setDate(pd.getDate()+1);
+    return{miss:miss,filled:filled};
   }
-  if(el('kpi-air-prev'))el('kpi-air-prev').textContent=airPrevMiss;
-  if(el('kpi-air-prev-tag'))el('kpi-air-prev-tag').textContent=prevMonth+'월';
-  if(el('kpi-air-prev-sub'))el('kpi-air-prev-sub').textContent='평일 기준 · 오늘까지 '+prevFilledCount+'일 입력';
+  var airPrev=countAirMiss(airlogPrevMonth,new Date(prevYear,prevMonth-1,1),new Date(prevYear,prevMonth,0));
+  var airCurr=countAirMiss(airlogMonth,new Date(year,curMonth-1,1),parseDateL(today));
+  setText('kpi-air-val',airCurr.miss);
+  setText('kpi-air-sub',curMonth+'월 평일 '+(airCurr.miss+airCurr.filled)+'일 중 '+airCurr.filled+'일 입력 · '+
+    (airPrev.miss>0?prevMonth+'월 미입력 '+airPrev.miss+'일':prevMonth+'월 완료'));
+  setKpi('kpi-card-air','kpi-air-badge',airCurr.miss>0?'warn':'ok');
 
-  // ── KPI 2: 대기운영기록 미입력 (이번달) ── 동일 기준
-  var airCurrMiss=0,currFilledCount=0;
-  var currPrMap={};
-  airlogMonth.forEach(function(r){
-    if(r.power_today==null)return;
-    if(!currPrMap[r.log_date])currPrMap[r.log_date]={};
-    currPrMap[r.log_date][r.facility_no]=r;
-  });
-  var d=new Date(year,curMonth-1,1);var todayD=new Date(today);
-  while(d<=todayD){
-    var dow=d.getDay();
-    if(dow!==0&&dow!==6&&!holidayDates.has(fmtDateLocal(d))){
-      var cds=fmtDateLocal(d);
-      if(_alIsDayMissing(currPrMap[cds]||{}))airCurrMiss++;else currFilledCount++;
-    }
-    d.setDate(d.getDate()+1);
-  }
-  if(el('kpi-air-curr'))el('kpi-air-curr').textContent=airCurrMiss;
-  if(el('kpi-air-curr-tag'))el('kpi-air-curr-tag').textContent=curMonth+'월';
-  if(el('kpi-air-curr-sub'))el('kpi-air-curr-sub').textContent='평일 기준 · 오늘까지 '+currFilledCount+'일 입력';
+  // ── KPI ② 미개선 점검 ──
+  var missSorted=inspectMiss.slice().sort(function(a,b){return (a.inspect_date||'9999').localeCompare(b.inspect_date||'9999');});
+  setText('kpi-insp-val',inspectMiss.length);
+  var oldest=missSorted.find(function(r){return !!r.inspect_date;});
+  setText('kpi-insp-sub',oldest?'최장 경과 D+'+daysBetween(oldest.inspect_date,today):'미개선 항목 없음');
+  setKpi('kpi-card-insp','kpi-insp-badge',inspectMiss.length>0?'crit':'ok');
 
-  // ── KPI 3: 배출 요청 필요 ──
-  var reqItems=storageData.filter(function(w){return wsPct(w)>=75;});
-  if(el('kpi-waste-req'))el('kpi-waste-req').textContent=reqItems.length;
-  var wasteTag=el('kpi-waste-cnt-tag');
-  if(wasteTag){if(reqItems.length>0){wasteTag.style.display='';wasteTag.textContent=reqItems.length+'건';}else{wasteTag.style.display='none';}}
-  if(el('kpi-waste-sub'))el('kpi-waste-sub').textContent=reqItems.length>0?'주의 항목 있음':'이상 없음';
+  // ── KPI ③ 폐기물 배출 요청 (보관률 75% 이상) ──
+  var WASTE_REQ_PCT=75;
+  var wsSorted=storageData.slice().sort(function(a,b){return wsPct(b)-wsPct(a);});
+  var reqItems=storageData.filter(function(w){return wsPct(w)>=WASTE_REQ_PCT;});
+  setText('kpi-waste-val',reqItems.length);
+  setText('kpi-waste-sub',wsSorted.length?'최고 보관률 '+wsPct(wsSorted[0])+'% · '+(wsSorted[0].waste_type||'-'):'보관 데이터 없음');
+  setKpi('kpi-card-waste','kpi-waste-badge',reqItems.length>0?'warn':'ok');
 
-  // ── KPI 4: 필터 마지막 교체 ──
+  // ── KPI ④ 필터 최근 교체 (판정 없음, '기록' 고정) ──
   var latestFR=filterLatest.length>0?filterLatest[0]:null;
   if(latestFR&&latestFR.record_date){
-    var fp=latestFR.record_date.split('-');
-    var filterDateObj=new Date(+fp[0],+fp[1]-1,+fp[2]);
-    var tp=today.split('-');var todayDateObj=new Date(+tp[0],+tp[1]-1,+tp[2]);
-    var filterDiff=Math.floor((todayDateObj-filterDateObj)/(1000*60*60*24));
-    if(el('kpi-filter-days'))el('kpi-filter-days').textContent=filterDiff;
-    if(el('kpi-filter-unit'))el('kpi-filter-unit').textContent='일';
-    if(el('kpi-filter-sub'))el('kpi-filter-sub').textContent=latestFR.record_date+' 등록';
+    setText('kpi-filter-val',daysBetween(latestFR.record_date,today));
+    setText('kpi-filter-unit','일 경과');
+    setText('kpi-filter-sub',latestFR.record_date+' 등록');
   }else{
-    if(el('kpi-filter-days'))el('kpi-filter-days').textContent='-';
-    if(el('kpi-filter-unit'))el('kpi-filter-unit').textContent='';
-    if(el('kpi-filter-sub'))el('kpi-filter-sub').textContent='등록 기록 없음';
+    setText('kpi-filter-val','-');
+    setText('kpi-filter-unit','');
+    setText('kpi-filter-sub','등록 기록 없음');
   }
 
   // 알림칩 (topbar용)
@@ -2635,10 +2601,6 @@ async function loadDashboard(){
   // ── 대기운영기록 매트릭스 (평일 기준) ──
   var SYSTEM_START_DATE='2026-04-01';
 
-  // 날짜 문자열("YYYY-MM-DD") → 로컬 Date (UTC 오프셋 영향 제거)
-  function parseDateL(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
-  function dowL(s){return parseDateL(s).getDay();}
-
   // 해당 월의 평일 분모 (시스템 시작일 이전·미래·토일·공휴일 제외)
   function wdDenom(m){
     if(m>curMonth)return 0;
@@ -2648,18 +2610,22 @@ async function loadDashboard(){
     var end=(m===curMonth)?parseDateL(today):new Date(year,m,0);
     if(start>end)return 0;
     var cnt=0;
-    for(var d=new Date(start);d<=end;d.setDate(d.getDate()+1)){
-      var dw=d.getDay();
-      if(dw!==0&&dw!==6&&!holidayDates.has(fmtDateLocal(d)))cnt++;
-    }
+    for(var d=new Date(start);d<=end;d.setDate(d.getDate()+1)){if(isWorkday(d))cnt++;}
     return cnt;
   }
+
+  // 시스템 도입 전 판단: 올해 기록이 처음 생긴 달 이전
+  var firstMonth=13;
+  airlogYear.forEach(function(r){
+    if(r.log_date&&r.log_date.substring(0,4)===String(year)){var m=parseInt(r.log_date.substring(5,7),10);if(m<firstMonth)firstMonth=m;}
+  });
+  if(firstMonth===13)firstMonth=curMonth;
 
   // 월별 평일 입력 날짜 집계 (토일 제외)
   var emWdDates={};var prWdDates={};
   airlogYear.forEach(function(r){
     if(dowL(r.log_date)===0||dowL(r.log_date)===6)return;
-    var m=parseInt(r.log_date.substring(5,7));
+    var m=parseInt(r.log_date.substring(5,7),10);
     if(r.facility_type==='배출구'){
       if(!emWdDates[m])emWdDates[m]=new Set();emWdDates[m].add(r.log_date);
     } else if(r.facility_type==='방지시설'){
@@ -2677,203 +2643,160 @@ async function loadDashboard(){
   });
   var semsWdReg={};
   Object.keys(semsWdMap).forEach(function(date){
-    var m=parseInt(date.substring(5,7));
+    var m=parseInt(date.substring(5,7),10);
     if(!semsWdReg[m])semsWdReg[m]=0;
     if(semsWdMap[date])semsWdReg[m]++;
   });
 
-  function alDot(st){return '<span class="dh-dot '+st+'"></span>';}
-
-  function alStatusWd(m,wdDates){
+  // 상태: 도입 전 '–' / 미래 빈 점 / 이번 달 완료·진행 중 / 지난 달 완료·미입력
+  function alCell(m,filled){
     var denom=wdDenom(m);
-    if(denom===0)return alDot('none');
-    var filled=wdDates[m]?wdDates[m].size:0;
-    if(filled===0)return alDot('none');
-    if(filled>=denom)return alDot('done');
-    return alDot('progress');
+    if(m<firstMonth||(m<=curMonth&&denom===0))return '<span class="dh-al-pre">–</span>';
+    if(m>curMonth)return '<span class="dh-dot future"></span>';
+    if(filled>=denom)return '<span class="dh-dot done"></span>';
+    return '<span class="dh-dot '+(m===curMonth?'progress':'miss')+'"></span>';
   }
-
-  function semsStatusWd(m){
-    var denom=wdDenom(m);
-    if(denom===0)return alDot('none');
-    var reg=semsWdReg[m]||0;
-    if(reg===0)return alDot('none');
-    if(reg>=denom)return alDot('done');
-    return alDot('progress');
-  }
-
   function wdTooltip(m){
+    if(m>curMonth)return m+'월: 해당 없음 (미래)';
     var denom=wdDenom(m);
-    if(denom===0){
-      var sysM=parseInt(SYSTEM_START_DATE.substring(5,7));
-      var sysY=parseInt(SYSTEM_START_DATE.substring(0,4));
-      if(m>curMonth)return m+'월: 해당 없음 (미래)';
-      if(year<sysY||(year===sysY&&m<sysM))return m+'월: 시스템 도입 이전';
-      return m+'월: 해당 없음';
-    }
+    if(m<firstMonth||denom===0)return m+'월: 시스템 도입 전';
     var emF=emWdDates[m]?emWdDates[m].size:0;
     var sReg=semsWdReg[m]||0;
     return m+'월 평일 '+denom+'일 중 '+emF+'일 입력, SEMS 등록 '+sReg+'일';
   }
 
-  var emCells='',prCells='',semsCells='';
+  var headCells='<div class="dh-al-head label">항목</div>',emCells='',prCells='',semsCells='';
   for(var mi=1;mi<=12;mi++){
+    var curCls=mi===curMonth?' cur':'';
     var tip=wdTooltip(mi);
-    emCells+='<div class="dh-al-cell" title="'+tip+'">'+alStatusWd(mi,emWdDates)+'</div>';
-    prCells+='<div class="dh-al-cell" title="'+tip+'">'+alStatusWd(mi,prWdDates)+'</div>';
-    semsCells+='<div class="dh-al-cell" title="'+tip+'">'+semsStatusWd(mi)+'</div>';
+    headCells+='<div class="dh-al-head'+curCls+'">'+mi+'월</div>';
+    emCells+='<div class="dh-al-cell'+curCls+'" title="'+tip+'">'+alCell(mi,emWdDates[mi]?emWdDates[mi].size:0)+'</div>';
+    prCells+='<div class="dh-al-cell'+curCls+'" title="'+tip+'">'+alCell(mi,prWdDates[mi]?prWdDates[mi].size:0)+'</div>';
+    semsCells+='<div class="dh-al-cell'+curCls+'" title="'+tip+'">'+alCell(mi,semsWdReg[mi]||0)+'</div>';
   }
-  var emRow=el('dh-al-em-row');var prRow=el('dh-al-pr-row');var semsRow=el('dh-al-sems-row');
-  if(emRow){var lbl=emRow.querySelector('.dh-al-cell.label');emRow.innerHTML=(lbl?lbl.outerHTML:'<div class="dh-al-cell label">배출구 가동시간</div>')+emCells;}
-  if(prRow){var lbl2=prRow.querySelector('.dh-al-cell.label');prRow.innerHTML=(lbl2?lbl2.outerHTML:'<div class="dh-al-cell label">방지시설 전력사용량</div>')+prCells;}
-  if(semsRow){var lbl3=semsRow.querySelector('.dh-al-cell.label');semsRow.innerHTML=(lbl3?lbl3.outerHTML:'<div class="dh-al-cell label">SEMS 등록</div>')+semsCells;}
+  var headRow=el('dh-al-head-row');if(headRow)headRow.innerHTML=headCells;
+  var emRow=el('dh-al-em-row');if(emRow)emRow.innerHTML='<div class="dh-al-cell label">배출구 가동시간</div>'+emCells;
+  var prRow=el('dh-al-pr-row');if(prRow)prRow.innerHTML='<div class="dh-al-cell label">방지시설 전력사용량</div>'+prCells;
+  var semsRow=el('dh-al-sems-row');if(semsRow)semsRow.innerHTML='<div class="dh-al-cell label">SEMS 등록</div>'+semsCells;
 
-  // ── 환경점검 요약 ──
-  if(el('dh-insp-miss'))el('dh-insp-miss').textContent=inspectMiss.length;
-  if(el('dh-insp-rate'))el('dh-insp-rate').textContent=inspRate+'%';
-  var listEl=el('dh-insp-list');
-  if(listEl){
-    var top3=inspectMiss.slice(0,3);
-    if(!top3.length){
-      listEl.innerHTML='<div class="dh-insp-row"><span style="font-size:12px;color:#d1d5db;">미개선 없음</span></div>';
-    }else{
-      var todayMs=new Date(today).getTime();
-      listEl.innerHTML=top3.map(function(r){
-        var tag=escHtml(r.category||'미분류');
-        var dPlus=r.inspect_date?Math.ceil((todayMs-new Date(r.inspect_date).getTime())/(1000*60*60*24)):0;
-        var dateShort=r.inspect_date?(r.inspect_date.substring(5).replace('-','.')):'';
-        var hashTarget='#inspect?filter=miss&id='+r.id;
-        return '<div class="dh-insp-row" onclick="location.hash=\''+hashTarget+'\'" style="cursor:pointer;">'+
-          '<span class="dh-insp-tag">'+tag+'</span>'+
-          '<span class="dh-insp-issue">'+escHtml(r.issue||'-')+'</span>'+
-          '<span class="dh-insp-d">'+dateShort+' · D+'+dPlus+'</span>'+
-        '</div>';
-      }).join('');
-    }
-  }
-
-  // ── 폐기물 보관 현황 (보관률 상위 5건) ──
+  // ── 폐기물 보관 현황 (보관률 상위 5건 + 배출 요청 기준선) ──
   var barsEl=el('dh-waste-bars');
   if(barsEl){
-    if(!storageData.length){
-      barsEl.innerHTML='<div class="dh-oil-row"><span style="font-size:12px;color:#d1d5db;">데이터 없음</span></div>';
+    if(!wsSorted.length){
+      barsEl.innerHTML='<div class="dh-empty">데이터 없음</div>';
     }else{
-      var sorted=[].concat(storageData).sort(function(a,b){return wsPct(b)-wsPct(a);});
-      barsEl.innerHTML=sorted.slice(0,5).map(function(w){
-        var pct=Math.min(wsPct(w),100);
-        var cls=pct>=90?'crit':pct>=75?'warn':'ok';
-        var color=pct>=90?'var(--red-600)':pct>=75?'var(--orange-600)':'var(--t-2)';
-        return '<div class="dh-oil-row">'+
-          '<div class="dh-oil-n">'+escHtml(w.waste_type||'-')+'</div>'+
-          '<div class="dh-oil-bar"><div class="dh-oil-bar-f '+cls+'" style="width:'+pct+'%"></div></div>'+
-          '<div style="width:44px;text-align:right;font-size:13px;font-weight:800;color:'+color+';font-variant-numeric:tabular-nums;">'+pct+'%</div>'+
+      barsEl.innerHTML=wsSorted.slice(0,5).map(function(w){
+        var raw=wsPct(w);
+        var pct=Math.max(0,Math.min(raw,100));
+        var cls=raw>=90?'crit':raw>=WASTE_REQ_PCT?'warn':'';
+        return '<div class="dh-ws-row">'+
+          '<div class="dh-ws-n" title="'+escA(w.waste_type||'-')+'">'+escHtml(w.waste_type||'-')+'</div>'+
+          '<div class="dh-ws-bar"><div class="dh-ws-bar-f '+cls+'" style="width:'+pct+'%"></div><div class="dh-ws-th" style="left:'+WASTE_REQ_PCT+'%" title="배출 요청 기준 '+WASTE_REQ_PCT+'%"></div></div>'+
+          '<div class="dh-ws-p '+cls+'">'+raw+'%</div>'+
         '</div>';
-      }).join('');
+      }).join('')+'<div class="dh-ws-note">세로선: 배출 요청 기준 '+WASTE_REQ_PCT+'%</div>';
+    }
+  }
+  var nextEl=el('dh-waste-next');
+  if(nextEl){
+    if(nextSchedule&&nextSchedule.scheduled_date){
+      var sd=nextSchedule.scheduled_date;
+      var dd=daysBetween(today,sd);
+      nextEl.innerHTML='다음 배출 일정: <b>'+sd+' ('+days[parseDateL(sd).getDay()]+')</b> · '+escHtml(nextSchedule.vendor_name||'업체 미지정')+
+        (nextSchedule.waste_type?' · '+escHtml(nextSchedule.waste_type):'')+' <span style="color:#6b7280;">('+(dd===0?'오늘':'D-'+dd)+')</span>';
+    }else{
+      nextEl.innerHTML='다음 배출 일정: 예정 없음 · <a href="#waste-schedule">일정 등록</a>';
     }
   }
 
-  // ── 배출 일정 ──
-  var schEl=el('dh-sch-list');
-  if(schEl){
-    if(!wasteSchedule.length){
-      schEl.innerHTML='<div class="dh-sch-row"><span style="font-size:12px;color:#d1d5db;">예정된 일정 없음</span></div>';
+  // ── 안전/환경 점검 현황 ──
+  var yStr=String(year);
+  var yearRecs=inspectAll.filter(function(r){return r.inspect_date&&r.inspect_date.substring(0,4)===yStr;});
+  var monthRecs=yearRecs.filter(function(r){return r.inspect_date.substring(0,7)===ym;});
+  var doneYear=yearRecs.filter(function(r){return r.status==='done'&&r.completed_date;});
+  var avgDays=doneYear.length?doneYear.reduce(function(s,r){return s+Math.max(0,daysBetween(r.inspect_date,r.completed_date));},0)/doneYear.length:null;
+  var setHtml=function(id,v){var e=el(id);if(e)e.innerHTML=v;};
+  setHtml('dh-insp-rate',inspRate+'<span class="u">%</span>');
+  setHtml('dh-insp-year-cnt',yearRecs.length+'<span class="u">건</span>');
+  setHtml('dh-insp-month-cnt',monthRecs.length+'<span class="u">건</span>');
+  setHtml('dh-insp-avg',avgDays==null?'-':avgDays.toFixed(1)+'<span class="u">일</span>');
+
+  // (b) 월별 지적·개선 막대 — 높이는 % 기준, 0건이면 0%
+  var issueM=[0,0,0,0,0,0,0,0,0,0,0,0],fixM=[0,0,0,0,0,0,0,0,0,0,0,0];
+  yearRecs.forEach(function(r){issueM[parseInt(r.inspect_date.substring(5,7),10)-1]++;});
+  inspectAll.forEach(function(r){
+    if(r.status==='done'&&r.completed_date&&r.completed_date.substring(0,4)===yStr)fixM[parseInt(r.completed_date.substring(5,7),10)-1]++;
+  });
+  var maxV=Math.max.apply(null,issueM.concat(fixM));
+  var yMax=Math.max(2,Math.ceil(maxV/2)*2);
+  var mcEl=el('dh-insp-monthly');
+  if(mcEl){
+    var cols='',xs='';
+    for(var k=0;k<12;k++){
+      var cc=(k+1)===curMonth?' cur':'';
+      cols+='<div class="dh-mc-col'+cc+'" title="'+(k+1)+'월 · 지적 '+issueM[k]+'건 · 개선 '+fixM[k]+'건">'+
+        '<div class="dh-mc-bar a" style="height:'+(issueM[k]/yMax*100)+'%"></div>'+
+        '<div class="dh-mc-bar b" style="height:'+(fixM[k]/yMax*100)+'%"></div></div>';
+      xs+='<span class="'+cc.trim()+'">'+(k+1)+'월</span>';
+    }
+    mcEl.innerHTML=
+      '<div class="dh-mc-y"><span style="bottom:100%">'+yMax+'</span><span style="bottom:50%">'+(yMax/2)+'</span><span style="bottom:0">0</span></div>'+
+      '<div class="dh-mc-plot"><div class="dh-mc-area"><div class="dh-mc-grid" style="top:50%"></div><div class="dh-mc-cols">'+cols+'</div></div>'+
+      '<div class="dh-mc-x">'+xs+'</div></div>';
+  }
+
+  // (c) 공정별 지적 건수 (많은 순, 미분류는 맨 아래)
+  var procCnt={},unclassified=0;
+  yearRecs.forEach(function(r){var p=(r.process||'').trim();if(!p){unclassified++;return;}procCnt[p]=(procCnt[p]||0)+1;});
+  var procList=Object.keys(procCnt).map(function(p){return{n:p,v:procCnt[p]};}).sort(function(a,b){return b.v-a.v;});
+  if(unclassified>0)procList.push({n:'미분류',v:unclassified,muted:true});
+  var procMax=procList.reduce(function(m,x){return Math.max(m,x.v);},0);
+  var procEl=el('dh-insp-proc');
+  if(procEl){
+    procEl.innerHTML=procList.length?procList.map(function(x){
+      var mc=x.muted?' muted':'';
+      return '<div class="dh-hb"><div class="dh-hb-n'+mc+'" title="'+escA(x.n)+'">'+escHtml(x.n)+'</div>'+
+        '<div class="dh-hb-bar"><div class="'+mc.trim()+'" style="width:'+(procMax>0?x.v/procMax*100:0)+'%"></div></div>'+
+        '<div class="dh-hb-v">'+x.v+'</div></div>';
+    }).join(''):'<div class="dh-empty">올해 지적 없음</div>';
+  }
+
+  // (d) 구분 비율
+  var safeN=yearRecs.filter(function(r){return r.category==='안전';}).length;
+  var envN=yearRecs.filter(function(r){return r.category==='환경';}).length;
+  var ratioBar=el('dh-insp-ratio-bar');
+  if(safeN+envN>0){
+    var safeP=Math.round(safeN/(safeN+envN)*100),envP=100-safeP;
+    if(ratioBar)ratioBar.innerHTML='<div style="width:'+safeP+'%;background:#ea7a1f;"></div><div style="width:'+envP+'%;background:#1d4ed8;"></div>';
+    setText('dh-insp-ratio-txt','안전 '+safeP+'% ('+safeN+'건) · 환경 '+envP+'% ('+envN+'건)');
+  }else{
+    if(ratioBar)ratioBar.innerHTML='';
+    setText('dh-insp-ratio-txt','올해 지적 없음');
+  }
+
+  // (e) 미개선 항목 (오래된 순)
+  setText('dh-insp-miss-cnt',inspectMiss.length?inspectMiss.length+'건':'');
+  var missEl=el('dh-insp-miss-list');
+  if(missEl){
+    if(!missSorted.length){
+      missEl.innerHTML='<div class="dh-empty">미개선 항목이 없습니다.</div>';
     }else{
-      schEl.innerHTML=wasteSchedule.map(function(r){
-        var dday=Math.ceil((new Date(r.scheduled_date)-new Date(today))/(1000*60*60*24));
-        var ddayStr=dday===0?'오늘':dday>0?'D-'+dday:'D+'+Math.abs(dday);
-        var ddayCls=dday<=0?'crit':dday<=3?'warn':'info';
-        var parts=r.scheduled_date.split('-');
-        var dayNum=parseInt(parts[2]);var monNum=parseInt(parts[1]);
-        var dayName=days[new Date(r.scheduled_date+'T00:00:00').getDay()];
-        var isToday=r.scheduled_date===today;
-        return '<div class="dh-sch-row">'+
-          '<div class="dh-sch-d'+(isToday?' today':'')+'">'+
-            '<div class="dh-sch-d-day">'+String(dayNum).padStart(2,'0')+'</div>'+
-            '<div class="dh-sch-d-mon">'+monNum+'월 '+dayName+'</div>'+
-          '</div>'+
-          '<div class="dh-sch-body">'+
-            '<div class="dh-sch-t">'+escHtml(r.vendor_name||'미지정')+' · '+escHtml(r.waste_type||'')+'</div>'+
-            '<div class="dh-sch-s">'+(r.expected_amount?'예상 '+r.expected_amount+(r.expected_unit||'t'):'')+'</div>'+
-          '</div>'+
-          '<span class="tc-badge '+ddayCls+'">'+ddayStr+'</span>'+
+      missEl.innerHTML=missSorted.map(function(r){
+        var catCls=r.category==='안전'?'safe':r.category==='환경'?'env':'none';
+        var dp=r.inspect_date?'D+'+daysBetween(r.inspect_date,today):'';
+        var idArg=String(r.id).replace(/[^A-Za-z0-9_-]/g,'');
+        return '<div class="dh-mr" onclick="location.hash=\'#inspect?filter=miss&id='+idArg+'\'">'+
+          '<span class="dh-bg '+catCls+'">'+escHtml(r.category||'미분류')+'</span>'+
+          (r.process?'<span class="dh-bg">'+escHtml(r.process)+'</span>':'<span class="dh-bg none">공정 미지정</span>')+
+          '<span class="dh-mr-t" title="'+escA(r.issue||'-')+'">'+escHtml(r.issue||'-')+'</span>'+
+          '<span class="dh-mr-d">'+(r.inspect_date||'')+'</span>'+
+          '<span class="dh-mr-dp">'+dp+'</span>'+
         '</div>';
       }).join('');
     }
   }
 
   }catch(e){console.error('[loadDashboard] 오류:',e);}
-}
-
-async function loadNotices(){
-  var listEl=document.getElementById('notice-list');
-  var addBtn=document.getElementById('notice-add-btn');
-  if(addBtn)addBtn.style.display=isAdmin()?'':'none';
-  if(!listEl)return;
-  try{
-    var res=await sbQ('notices','?order=created_at.desc&limit=30');
-    if(!res||!Array.isArray(res)||!res.length){
-      listEl.innerHTML='<div style="padding:14px 16px;font-size:12px;color:#9ca3af;">등록된 공지가 없습니다.</div>';
-      return;
-    }
-    listEl.innerHTML=res.map(function(n){
-      var d=new Date(n.created_at);
-      var dateStr=(d.getMonth()+1)+'월 '+d.getDate()+'일';
-      var lines=(n.content||'').split('\n');
-      var preview=linkify(escHtml(lines[0]));
-      var hasMore=lines.length>1;
-      return '<div id="ni-'+n.id+'" style="border-bottom:1px solid #f3f4f6;">'
-        +'<div style="display:flex;align-items:flex-start;gap:8px;padding:10px 14px;">'
-          +'<span style="font-size:10px;color:#9ca3af;white-space:nowrap;flex-shrink:0;padding-top:3px;">'+dateStr+'</span>'
-          +'<div style="flex:1;min-width:0;">'
-            +'<div style="font-size:13px;color:#374151;line-height:1.5;cursor:'+(hasMore?'pointer':'default')+';" onclick="'+(hasMore?'toggleNoticeItem('+n.id+')':'')+'">'+preview+(hasMore?'<span id="ni-more-'+n.id+'" style="font-size:11px;color:#9ca3af;margin-left:4px;">▾ 더보기</span>':'')+'</div>'
-            +(hasMore?'<div id="ni-body-'+n.id+'" style="display:none;font-size:12px;color:#374151;line-height:1.7;white-space:pre-wrap;word-break:break-word;padding-top:6px;">'+linkify(escHtml(n.content))+'</div>':'')
-          +'</div>'
-          +(isAdmin()?'<button onclick="deleteNotice('+n.id+')" style="flex-shrink:0;padding:2px 8px;background:none;border:1px solid #fecaca;border-radius:4px;font-size:10px;color:#dc2626;cursor:pointer;font-family:\'Noto Sans KR\',sans-serif;line-height:1.6;">삭제</button>':'')
-        +'</div>'
-      +'</div>';
-    }).join('');
-  }catch(e){
-    listEl.innerHTML='<div style="padding:14px 16px;font-size:12px;color:#9ca3af;">공지를 불러올 수 없습니다.</div>';
-  }
-}
-
-function toggleNoticeItem(id){
-  var body=document.getElementById('ni-body-'+id);
-  var more=document.getElementById('ni-more-'+id);
-  if(!body)return;
-  var open=body.style.display==='none';
-  body.style.display=open?'block':'none';
-  if(more)more.textContent=open?'▴ 접기':'▾ 더보기';
-}
-
-function openNoticeForm(){
-  var f=document.getElementById('notice-form');
-  if(f)f.style.display='';
-  var ta=document.getElementById('notice-input');
-  if(ta)ta.focus();
-}
-
-function closeNoticeForm(){
-  var f=document.getElementById('notice-form');
-  if(f)f.style.display='none';
-  var ta=document.getElementById('notice-input');
-  if(ta)ta.value='';
-}
-
-async function saveNotice(){
-  if(!isAdmin())return;
-  var ta=document.getElementById('notice-input');
-  if(!ta||!ta.value.trim())return;
-  await fetch(SB_URL+'/rest/v1/notices',{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({content:ta.value.trim(),created_by:currentUser.name||currentUser.username})});
-  closeNoticeForm();
-  loadNotices();
-}
-
-async function deleteNotice(id){
-  if(!isAdmin())return;
-  if(!confirm('삭제하시겠습니까?'))return;
-  await fetch(SB_URL+'/rest/v1/notices?id=eq.'+id,{method:'DELETE',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY}});
-  loadNotices();
 }
 
 async function loadFilterData(){
@@ -7120,7 +7043,6 @@ function updateInspectPdfBtn(){
 }
 
 function escHtml(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function linkify(s){return s.replace(/(https?:\/\/[^\s]+)/g,'<a href="$1" target="_blank" style="color:#1d4ed8;text-decoration:underline;">$1</a>');}
 
 function showInspectDetail(id){
   var r=inspectAllData.find(function(x){return x.id===id;});
