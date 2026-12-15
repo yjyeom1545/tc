@@ -1,4 +1,4 @@
-const CACHE = 'tc-v14';
+const CACHE = 'tc-v15';
 const OFFLINE_URLS = [
   'login.html',
   'admin.html'

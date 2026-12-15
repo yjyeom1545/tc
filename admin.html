@@ -913,10 +913,19 @@ table.wa-annual tbody tr.wa-row-total td.wa-month-total{background:#0f2744;color
 .wa-cell-input{width:100%;height:100%;border:none;background:transparent;text-align:right;font-variant-numeric:tabular-nums;padding:0 10px;font-size:12.5px;font-family:inherit;color:#1e2633;outline:none;}
 .wa-cell-input:hover{background:#fafbfd;}
 .wa-cell-input:focus{background:#fffbeb;outline:2px solid #f59e0b;outline-offset:-2px;}
+.wa-cell-input[readonly],.wa-cell-input[readonly]:hover,.wa-cell-input[readonly]:focus{background:transparent;outline:none;cursor:default;}
+.wa-drop{background:white;border:1px dashed #cbd5e1;border-radius:4px;padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.wa-drop.over{border-color:#0f2744;background:#f3f6fa;}
+.wa-drop-title{font-size:12.5px;font-weight:500;color:#0f2744;}
+.wa-drop-desc{font-size:11.5px;color:#6b7280;margin-top:3px;}
+.wa-import-msg{font-size:12.5px;color:#374151;line-height:1.7;word-break:break-word;}
+.wa-import-msg ul{margin:8px 0 0;padding-left:18px;}
 .wa-table-footer{background:#f3f6fa;border-top:1px solid #d4dce5;padding:8px 14px;font-size:11.5px;color:#6b7280;display:flex;justify-content:space-between;}
 @media(max-width:768px){
   .wa-filter-grid{grid-template-columns:90px 1fr;}
   .wa-action-bar{flex-direction:column;align-items:stretch;}
+  .wa-drop{flex-direction:column;align-items:stretch;}
+  .wa-drop .wa-btn{justify-content:center;}
 }
 
 /* ===== 에코온 채팅 UI ===== */
@@ -1293,9 +1302,19 @@ table.wa-annual tbody tr.wa-row-total td.wa-month-total{background:#0f2744;color
       <button class="wa-btn wa-btn-primary" onclick="waLoad()">조회</button>
     </div>
     <div class="wa-action-right">
-      <button class="wa-btn wa-btn-primary" onclick="waSave()">저장</button>
+      <button class="wa-btn wa-btn-primary" id="wa-save-btn" onclick="waSave()">저장</button>
       <button class="wa-btn" onclick="waExcel()">엑셀 내보내기</button>
     </div>
+  </div>
+
+  <!-- 계근 엑셀 첨부 (쓰기 권한자만 표시) -->
+  <div class="wa-drop" id="wa-drop" style="display:none;">
+    <div>
+      <div class="wa-drop-title">계근 엑셀을 여기에 끌어다 놓으십시오</div>
+      <div class="wa-drop-desc">올리면 아래 배출량에 바로 반영됩니다.</div>
+    </div>
+    <button type="button" class="wa-btn wa-btn-sec" id="wa-file-btn" onclick="document.getElementById('wa-file').click()">파일 선택</button>
+    <input type="file" id="wa-file" accept=".xlsx,.xlsm,.xls" style="display:none;" onchange="waOnFilePick(this)">
   </div>
 
   <!-- 요약 칩 -->
@@ -1310,7 +1329,7 @@ table.wa-annual tbody tr.wa-row-total td.wa-month-total{background:#0f2744;color
   <div class="wa-section">
     <div class="wa-section-hdr">
       <div class="wa-section-title">월별 배출량 (톤)</div>
-      <div class="wa-section-hint">셀 클릭 후 직접 입력 · 합계 자동 계산</div>
+      <div class="wa-section-hint" id="wa-hint">셀 클릭 후 직접 입력 · 합계 자동 계산</div>
     </div>
     <div class="wa-annual-wrap">
       <table class="wa-annual">
@@ -1332,6 +1351,17 @@ table.wa-annual tbody tr.wa-row-total td.wa-month-total{background:#0f2744;color
     <div class="wa-table-footer">
       <span id="wa-footer-saved">-</span>
       <span>7개 종류 × 12개월</span>
+    </div>
+  </div>
+
+  <!-- 계근 엑셀 안내창 -->
+  <div class="modal-bg" id="wa-import-modal">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-title">계근 엑셀 반영 안내</div>
+      <div class="wa-import-msg" id="wa-import-msg"></div>
+      <div class="modal-btns">
+        <button class="modal-cancel" onclick="waCloseImportModal()">확인</button>
+      </div>
     </div>
   </div>
 </div>
@@ -3372,8 +3402,34 @@ var WA_TYPES=[
 var _waData=WA_TYPES.map(function(){return Array(12).fill(0);});
 var _waAutoData=WA_TYPES.map(function(){return Array(12).fill(0);}); // 자동 집계 (참고용)
 var _waLastSaved='';
+var WA_EXCEL_FROM=2026;   // 이 연도부터 계근 엑셀 집계 (직접 입력 불가)
+var _waShownYear=0;       // 현재 표에 그려진 연도
+var _waLoadSeq=0;         // 조회가 겹칠 때 마지막 요청만 반영
+var _waImporting=false;
+
+function waIsExcelYear(year){return year>=WA_EXCEL_FROM;}
+function waCanImport(){return canEditAll()&&!isViewOnlyAccount();}
+
+// DB의 UTC 시각 → 한국 시간 'YYYY-MM-DD HH:MM'
+function waFmtKst(iso){
+  var str=String(iso||'');
+  if(!/(Z|[+-]\d{2}(:?\d{2})?)$/i.test(str))str+='Z';
+  var d=new Date(str);
+  if(isNaN(d.getTime()))return '?';
+  return new Date(d.getTime()+9*3600*1000).toISOString().slice(0,16).replace('T',' ');
+}
+
+function waApplyYearMode(year){
+  var excel=waIsExcelYear(year);
+  var btn=document.getElementById('wa-save-btn');
+  if(btn)btn.style.display=excel?'none':'';
+  var hint=document.getElementById('wa-hint');
+  if(hint)hint.textContent=excel?'계근 엑셀 기준 자동 집계':'셀 클릭 후 직접 입력 · 합계 자동 계산';
+}
 
 function loadWasteAnnual(){
+  var dropEl=document.getElementById('wa-drop');
+  if(dropEl)dropEl.style.display=waCanImport()?'':'none';
   // 연도 셀렉트 초기화 (최초 1회)
   var yearSel=document.getElementById('wa-year');
   if(yearSel&&!yearSel.options.length){
@@ -3392,10 +3448,12 @@ async function waLoad(){
   var year=yearSel?parseInt(yearSel.value):new Date().getFullYear();
   var titleEl=document.getElementById('wa-title-year');
   if(titleEl)titleEl.textContent=year;
+  var seq=++_waLoadSeq;
 
   // DB에서 해당 연도 수기 입력 데이터 로드
   try{
     var records=await sb('waste_annual_record','?year=eq.'+year+'&select=*');
+    if(seq!==_waLoadSeq)return;
     _waData=WA_TYPES.map(function(){return Array(12).fill(0);});
     (records||[]).forEach(function(r){
       var idx=WA_TYPES.findIndex(function(t){return t.name===r.waste_type;});
@@ -3405,11 +3463,12 @@ async function waLoad(){
     });
     if(records&&records.length){
       var latest=records.sort(function(a,b){return (b.updated_at||'').localeCompare(a.updated_at||'');})[ 0];
-      _waLastSaved='마지막 저장: '+(latest.updated_at?latest.updated_at.slice(0,16).replace('T',' '):'?')+' · 작성자: '+(latest.updated_by||'-');
+      _waLastSaved='마지막 저장: '+(latest.updated_at?waFmtKst(latest.updated_at):'?')+' · 작성자: '+(latest.updated_by||'-');
     } else {
       _waLastSaved='저장된 데이터 없음';
     }
   }catch(e){
+    if(seq!==_waLoadSeq)return;
     _waData=WA_TYPES.map(function(){return Array(12).fill(0);});
     _waLastSaved='로드 오류';
     console.error('연간 배출량 로드 오류:',e);
@@ -3419,6 +3478,7 @@ async function waLoad(){
   _waAutoData=WA_TYPES.map(function(){return Array(12).fill(0);});
   try{
     var disposals=await sb('waste_disposal','?disposal_date=gte.'+year+'-01-01&disposal_date=lte.'+year+'-12-31&select=waste_type,disposal_date,weight_kg');
+    if(seq!==_waLoadSeq)return;
     (disposals||[]).forEach(function(d){
       if(!d.weight_kg||!d.disposal_date)return;
       var idx=WA_TYPES.findIndex(function(t){return t.name===d.waste_type;});
@@ -3428,7 +3488,10 @@ async function waLoad(){
       _waAutoData[idx][m]+=parseFloat(d.weight_kg)/1000;
     });
   }catch(e){/* weight_kg 컬럼 없으면 무시 */}
+  if(seq!==_waLoadSeq)return;
 
+  _waShownYear=year;
+  waApplyYearMode(year);
   var visibleIdx=WA_TYPES.map(function(t,i){return {t:t,i:i};});
   waRenderTable(visibleIdx);
   waUpdateSummary();
@@ -3450,6 +3513,7 @@ function waRenderTable(visibleIdx){
     areaCount[ak]=(areaCount[ak]||0)+1;
   });
   var seenGroup={},seenArea={};
+  var readOnly=waIsExcelYear(_waShownYear);
 
   var html=visibleIdx.map(function(o){
     var t=o.t,idx=o.i;
@@ -3469,13 +3533,13 @@ function waRenderTable(visibleIdx){
       var autoV=_waAutoData[idx][mi];
       var tip='';
       if(autoV>0){
-        var tipText=(v>0?'수기: '+v.toFixed(2)+' / ':'')+('자동: '+autoV.toFixed(3)+'t');
+        var tipText=(v>0?(readOnly?'계근: ':'수기: ')+v.toFixed(2)+' / ':'')+('자동: '+autoV.toFixed(3)+'t');
         tip='<div style="font-size:9.5px;color:#6b7280;text-align:center;line-height:1.2;margin-top:1px;" title="'+tipText+'">≈'+autoV.toFixed(2)+'</div>';
       }
       row+='<td style="padding:2px 3px;"><input type="number" class="wa-cell-input" step="0.01" min="0"'
         +' data-row="'+idx+'" data-month="'+mi+'"'
         +' value="'+display+'" placeholder="0.00"'
-        +' oninput="waOnInput(this)">'+tip+'</td>';
+        +(readOnly?' readonly':' oninput="waOnInput(this)"')+'>'+tip+'</td>';
     });
     var total=_waData[idx].reduce(function(s,v){return s+(v||0);},0);
     row+='<td class="wa-total-cell" id="wa-row-total-'+idx+'">'+(total>0?total.toFixed(2):'-')+'</td>';
@@ -3557,6 +3621,9 @@ async function waSave(){
   if(!canEditAll()){alert('연간 배출량 쓰기 권한이 없습니다.');return;}
   var yearSel=document.getElementById('wa-year');
   var year=yearSel?parseInt(yearSel.value):new Date().getFullYear();
+  if(waIsExcelYear(year)||waIsExcelYear(_waShownYear)){
+    alert(WA_EXCEL_FROM+'년 이후 배출량은 계근 엑셀로만 반영됩니다.');return;
+  }
   var updatedBy=currentUser?(currentUser.name||currentUser.username):'';
   var now=new Date().toISOString();
 
@@ -3588,12 +3655,216 @@ async function waSave(){
       body:JSON.stringify(rows)
     });
     if(!res.ok){var t=await res.text();throw new Error(t);}
-    _waLastSaved='마지막 저장: '+now.slice(0,16).replace('T',' ')+' · 작성자: '+updatedBy;
+    _waLastSaved='마지막 저장: '+waFmtKst(now)+' · 작성자: '+updatedBy;
     var footerEl=document.getElementById('wa-footer-saved');
     if(footerEl)footerEl.textContent=_waLastSaved;
     alert('저장되었습니다.');
   }catch(e){alert('저장 실패: '+e.message);}
 }
+
+// ── 계근 엑셀 첨부 → waste_annual_record 즉시 반영 ──
+var WA_TYPE_ALIAS={'폐페인트고상':'폐페인트(고상)'};
+var WA_MANUAL_TYPE='일반쓰레기'; // 계근 대상 아님: 전송하지 않고 기존 값 유지
+
+function waShowImportError(msg,items,unsure){
+  var html='<div>'+wa_esc(msg)+'</div>';
+  if(items&&items.length){
+    html+='<ul>'+items.slice(0,10).map(function(t){return '<li>'+wa_esc(t)+'</li>';}).join('')+'</ul>';
+    if(items.length>10)html+='<div style="margin-top:6px;">외 '+(items.length-10)+'건</div>';
+  }
+  html+='<div style="margin-top:10px;color:#6b7280;">'+(unsure?'[조회]를 눌러 반영 여부를 확인해 주십시오.':'기존 배출량은 그대로 유지됩니다.')+'</div>';
+  document.getElementById('wa-import-msg').innerHTML=html;
+  document.getElementById('wa-import-modal').classList.add('show');
+}
+function waCloseImportModal(){document.getElementById('wa-import-modal').classList.remove('show');}
+
+// 안내창에 표시할 오류
+function waImportError(msg,items){var e=new Error(msg);e.waItems=items||[];return e;}
+
+// 엑셀 일련번호 또는 텍스트 날짜 → {y,m}. 잘못된 날짜는 null
+function waParseDate(v,date1904){
+  var y,m,d;
+  if(typeof v==='number'){
+    var p=XLSX.SSF.parse_date_code(v,{date1904:date1904});
+    if(!p)return null;
+    y=p.y;m=p.m;d=p.d;
+  }else{
+    var t=String(v).trim().match(/^(\d{4})\s*[-.\/년]\s*(\d{1,2})\s*[-.\/월]\s*(\d{1,2})\s*[.일]?(?:[T\s]+\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?)?$/);
+    if(!t)return null;
+    y=+t[1];m=+t[2];d=+t[3];
+  }
+  if(y<2000||m<1||m>12||d<1||d>new Date(Date.UTC(y,m,0)).getUTCDate())return null;
+  return {y:y,m:m};
+}
+
+function waParseWeight(v){
+  if(typeof v==='number')return v;
+  var t=String(v).trim();
+  return /^(\d+|\d{1,3}(,\d{3})+)(\.\d+)?$/.test(t)?parseFloat(t.replace(/,/g,'')):NaN;
+}
+
+// 계근기록 시트 → {year,count,kg:{종류:[12개월 kg]}}. 문제가 있으면 waImportError를 던짐
+function waParseWeighing(buf){
+  var sig=new Uint8Array(buf.slice(0,4));
+  var isZip=sig[0]===0x50&&sig[1]===0x4B,isOle=sig[0]===0xD0&&sig[1]===0xCF;
+  if(!isZip&&!isOle)throw waImportError('엑셀 파일이 아닙니다.');
+  var wb;
+  try{wb=XLSX.read(buf,{type:'array'});}
+  catch(e){throw waImportError('엑셀 파일을 읽을 수 없습니다. 암호가 걸려 있거나 손상된 파일인지 확인해 주십시오.');}
+  var strip=function(v){return String(v===undefined||v===null?'':v).replace(/\s+/g,'');};
+  var sheetName=wb.SheetNames.filter(function(n){return strip(n)==='계근기록';})[0];
+  if(!sheetName)throw waImportError('「계근기록」 시트를 찾을 수 없습니다.');
+  var ws=wb.Sheets[sheetName];
+  var date1904=!!(wb.Workbook&&wb.Workbook.WBProps&&wb.Workbook.WBProps.date1904);
+  var range=XLSX.utils.decode_range(ws['!ref']||'A1');
+  // 오류 셀(#N/A 등)은 v가 숫자 코드이므로 표시 글자로 바꿔 잘못된 값으로 처리되게 함
+  var cell=function(r,c){
+    var x=ws[XLSX.utils.encode_cell({r:r,c:c})];
+    if(!x||x.v===undefined||x.v===null)return '';
+    if(x.t==='e')return x.w||'#오류';
+    return typeof x.v==='string'?x.v.trim():x.v;
+  };
+
+  // 제목 행 찾기
+  var col=null,headRow=-1;
+  for(var r=range.s.r;r<=Math.min(range.e.r,range.s.r+99)&&headRow<0;r++){
+    var found={};
+    for(var c=range.s.c;c<=Math.min(range.e.c,range.s.c+99);c++){
+      var h=strip(cell(r,c)).toLowerCase();
+      if(h==='날짜'&&found.date===undefined)found.date=c;
+      else if(h==='폐기물종류'&&found.type===undefined)found.type=c;
+      else if(h==='중량(kg)'&&found.kg===undefined)found.kg=c;
+    }
+    if(found.date!==undefined&&found.type!==undefined&&found.kg!==undefined){col=found;headRow=r;}
+  }
+  if(!col)throw waImportError('제목 행(날짜 / 폐기물 종류 / 중량(kg))을 찾을 수 없습니다.');
+
+  var kg={},errors=[],years={},count=0;
+  WA_TYPES.forEach(function(t){if(t.name!==WA_MANUAL_TYPE)kg[t.name]=Array(12).fill(0);});
+  for(var i=headRow+1;i<=range.e.r;i++){
+    var vDate=cell(i,col.date),vType=cell(i,col.type),vKg=cell(i,col.kg);
+    if(vDate===''&&vType===''&&vKg==='')continue;
+    count++;
+    var why=[];
+    var date=vDate===''?null:waParseDate(vDate,date1904);
+    if(vDate==='')why.push('날짜가 비어 있음');
+    else if(!date)why.push('날짜 오류('+String(vDate).slice(0,30)+')');
+    var name=strip(vType);
+    if(Object.prototype.hasOwnProperty.call(WA_TYPE_ALIAS,name))name=WA_TYPE_ALIAS[name];
+    if(name==='')why.push('폐기물 종류가 비어 있음');
+    else if(!Object.prototype.hasOwnProperty.call(kg,name))why.push('미등록 종류('+String(vType).slice(0,30)+')');
+    var w=vKg===''?NaN:waParseWeight(vKg);
+    if(vKg==='')why.push('중량이 비어 있음');
+    else if(!isFinite(w))why.push('중량 오류('+String(vKg).slice(0,30)+')');
+    else if(w<=0)why.push('중량이 0 이하('+w+')');
+    if(date){(years[date.y]=years[date.y]||[]).push(i+1);}
+    if(why.length){errors.push((i+1)+'행: '+why.join(', '));continue;}
+    kg[name][date.m-1]+=w;
+  }
+  if(!count)throw waImportError('계근 기록이 0건입니다. 입력된 파일인지 확인해 주십시오.');
+  if(errors.length)throw waImportError('아래 행을 수정한 뒤 다시 올려 주십시오.',errors);
+  var ys=Object.keys(years).map(Number).sort();
+  if(ys.length>1)throw waImportError('2개 이상의 연도가 섞여 있습니다. 한 연도만 남겨 주십시오.',ys.map(function(y){
+    return y+'년: '+years[y].length+'건 (첫 행 '+years[y][0]+'행)';
+  }));
+  if(ys[0]<WA_EXCEL_FROM)throw waImportError(ys[0]+'년 파일입니다. 계근 엑셀은 '+WA_EXCEL_FROM+'년부터 반영할 수 있습니다.');
+  if(ys[0]>new Date().getFullYear())throw waImportError(ys[0]+'년 파일입니다. 올해보다 뒤 연도는 반영할 수 없습니다.');
+  return {year:ys[0],count:count,kg:kg};
+}
+
+async function waSaveWeighing(data){
+  if(!waCanImport())throw waImportError('연간 배출량 쓰기 권한이 없습니다.');
+  var now=new Date().toISOString();
+  var updatedBy=currentUser?(currentUser.name||currentUser.username):'';
+  var rows=[];
+  WA_TYPES.forEach(function(t){
+    if(t.name===WA_MANUAL_TYPE)return;
+    data.kg[t.name].forEach(function(v,m){
+      rows.push({year:data.year,month:m+1,waste_group:t.group,area:t.area,waste_type:t.name,
+        amount_ton:Math.round(v)/1000,updated_at:now,updated_by:updatedBy});
+    });
+  });
+  var res=await fetch(SB_URL+'/rest/v1/waste_annual_record?on_conflict=year,waste_type,month',{
+    method:'POST',
+    headers:{
+      'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,
+      'Content-Type':'application/json',
+      'Prefer':'resolution=merge-duplicates,return=minimal'
+    },
+    body:JSON.stringify(rows)
+  });
+  if(!res.ok)throw waImportError('저장에 실패했습니다. (HTTP '+res.status+')',[(await res.text()).slice(0,200)]);
+}
+
+// 연도 선택을 맞춤 (목록에 없으면 내림차순 위치에 추가)
+function waSelectYear(year){
+  var sel=document.getElementById('wa-year');
+  var opts=Array.prototype.slice.call(sel.options);
+  if(!opts.some(function(o){return +o.value===year;})){
+    var opt=document.createElement('option');
+    opt.value=year;opt.textContent=year+'년';
+    sel.insertBefore(opt,opts.filter(function(o){return +o.value<year;})[0]||null);
+  }
+  sel.value=String(year);
+}
+
+async function waImportFiles(files){
+  if(!waCanImport()||!files.length)return;
+  if(_waImporting){showToast('계근 엑셀을 반영하는 중입니다.');return;}
+  _waImporting=true;
+  var btn=document.getElementById('wa-file-btn');
+  btn.disabled=true;btn.textContent='반영 중';
+  waCloseImportModal();
+  try{
+    if(files.length>1)throw waImportError('파일은 한 개만 올려 주십시오.');
+    if(!/\.(xlsx|xlsm|xls)$/i.test(files[0].name))throw waImportError('엑셀 파일만 올릴 수 있습니다.',[files[0].name]);
+    if(typeof XLSX==='undefined')throw waImportError('엑셀 라이브러리를 불러오지 못했습니다. 새로고침 후 다시 시도해 주십시오.');
+    var buf;
+    try{buf=await files[0].arrayBuffer();}
+    catch(e){throw waImportError('파일을 읽을 수 없습니다.');}
+    var data=waParseWeighing(buf);
+    await waSaveWeighing(data);
+    waSelectYear(data.year);
+    await waLoad();
+    showToast('계근 '+data.count+'건을 반영했습니다.');
+  }catch(e){
+    if(e.waItems)waShowImportError(e.message,e.waItems);
+    else waShowImportError('처리하지 못했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주십시오.',[e.message],true);
+  }finally{
+    _waImporting=false;
+    btn.disabled=false;btn.textContent='파일 선택';
+  }
+}
+
+function waOnFilePick(inp){
+  var files=Array.prototype.slice.call(inp.files||[]);
+  inp.value=''; // 같은 파일도 다시 선택할 수 있게
+  waImportFiles(files);
+}
+
+// 연간 배출량 탭이 열려 있으면 화면 어디에 놓아도 처리
+(function(){
+  var active=function(e){
+    var tab=document.getElementById('tab-waste-annual');
+    return !!(tab&&!tab.classList.contains('hidden')&&waCanImport()
+      &&e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types||[],'Files')!==-1);
+  };
+  var mark=function(on){
+    var el=document.getElementById('wa-drop');
+    if(el)el.classList.toggle('over',on);
+  };
+  document.addEventListener('dragover',function(e){
+    if(!active(e))return;
+    e.preventDefault();mark(true);
+  });
+  document.addEventListener('dragleave',function(e){if(!e.relatedTarget)mark(false);});
+  document.addEventListener('drop',function(e){
+    mark(false);
+    if(!active(e))return;
+    e.preventDefault();
+    waImportFiles(Array.prototype.slice.call(e.dataTransfer.files||[]));
+  });
+})();
 
 function waCopyPrevYear(){
   if(!canEditAll()){alert('연간 배출량 쓰기 권한이 없습니다.');return;}
