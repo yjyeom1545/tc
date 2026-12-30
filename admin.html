@@ -6707,7 +6707,7 @@ function buildInspectPdfHtml(records,forPrint){
       var catColor=r.category==='환경'?'background:#dbeafe;color:#1e40af':'background:#dcfce7;color:#166534';
       var catBadge='<span style="display:inline-block;padding:1px 8px;border-radius:4px;font-size:10px;font-weight:600;'+catColor+';">'+escHtml(r.category)+'</span>';
       var extBadge=r.is_external?'<span style="display:inline-block;padding:1px 8px;border-radius:4px;font-size:10px;font-weight:600;background:#ede9fe;color:#7c3aed;margin-left:4px;">외부기관</span>':'';
-      var noteHtml=r.note?'<div style="font-size:11px;color:#6b7280;margin-top:2px;">비고: '+escHtml(r.note)+'</div>':'';
+      var noteHtml=r.note?'<div style="flex:0 0 100%;font-size:11px;color:#6b7280;margin-top:2px;">비고: '+escHtml(r.note)+'</div>':'';
       var beforeSrc=inspRepPhoto(r,'before'),afterSrc=inspRepPhoto(r,'after');
       var beforeImg=beforeSrc?'<img src="'+beforeSrc+'" alt="개선 전">':'<span class="pdf-photo-empty">사진 없음</span>';
       var afterImg=afterSrc?'<img src="'+afterSrc+'" alt="개선 후">':'<span class="pdf-photo-empty">사진 없음</span>';
@@ -6780,95 +6780,43 @@ async function printInspectPdf(){
   await ensureInspectPhotosBatch(records.map(function(r){return r.id;}));
   var _imgs=[];records.forEach(function(r){_imgs.push(inspRepPhoto(r,'before'),inspRepPhoto(r,'after'));});
   await preloadInspImages(_imgs);
-  // A4 landscape: 297×210mm, margin 15mm → content 267×180mm
-  var today=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'});
-  var totalPages=records.length;
-
-  function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-
-  function buildPages(){
-    var html='';
-    records.forEach(function(r,i){
-      var no=i+1;
-      var pageNo=no;
-      var isLast=(pageNo===totalPages);
-      var statusStyle=r.status==='miss'?'background:#fee2e2;color:#dc2626':r.status==='hold'?'background:#fef3c7;color:#d97706':'background:#dcfce7;color:#16a34a';
-      var statusLabel=r.status==='miss'?'미개선':r.status==='hold'?'보류':'완료';
-      var catStyle=r.category==='환경'?'background:#dbeafe;color:#1e40af':'background:#dcfce7;color:#166534';
-      var extBadge=r.is_external?'<span style="display:inline-block;padding:1px 7px;border-radius:3px;font-size:11px;font-weight:600;background:#ede9fe;color:#7c3aed;-webkit-print-color-adjust:exact;print-color-adjust:exact;">외부기관</span>':'';
-      var noteHtml=r.note?'<div style="font-size:12px;color:#374151;line-height:1.6;margin-top:8px;padding:6px 8px;background:#f8fafc;border-radius:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact;">비고: '+esc(r.note)+'</div>':'';
-      var beforeSrc=inspRepPhoto(r,'before'),afterSrc=inspRepPhoto(r,'after');
-      var beforeImg=beforeSrc
-        ?'<img src="'+beforeSrc+'" style="width:100%;height:100%;object-fit:cover;" alt="개선 전">'
-        :'<span style="font-size:12px;color:#d1d5db;">사진 없음</span>';
-      var afterImg=afterSrc
-        ?'<img src="'+afterSrc+'" style="width:100%;height:100%;object-fit:cover;" alt="개선 후">'
-        :'<span style="font-size:12px;color:#d1d5db;">사진 없음</span>';
-
-      // 높이 계산 (content: 180mm)
-      // 페이지 헤더: ~13mm, 레코드 헤더: ~15mm, 상하 gap: ~8mm → 사진 영역: ~130mm
-      html+=''
-        // ── 페이지 컨테이너 ──
-        +'<div style="width:267mm;height:180mm;box-sizing:border-box;display:flex;flex-direction:column;'+(isLast?'':'page-break-after:always;')+'">'
-
-          // 페이지 상단 헤더
-          +'<div style="flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding-bottom:3mm;border-bottom:2pt solid #0f2744;margin-bottom:3mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;">'
-            +'<span style="font-size:13px;font-weight:700;color:#0f2744;">TC 환경관리 · 안전/환경 점검 이력</span>'
-            +'<span style="font-size:11px;color:#6b7280;">'+today+'&nbsp;&nbsp;|&nbsp;&nbsp;'+pageNo+' / '+totalPages+'</span>'
-          +'</div>'
-
-          // 건 헤더
-          +'<div style="flex-shrink:0;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:5px 10px;background:#f8fafc;border:1pt solid #e8ecf0;border-radius:4pt;margin-bottom:3mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;">'
-            +'<span style="font-size:13px;font-weight:700;color:#0f2744;">No.'+no+'</span>'
-            +'<span style="font-size:13px;font-weight:600;color:#1e293b;flex:1;line-height:1.4;">'+esc(r.issue)+'</span>'
-            +'<span style="display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px;font-weight:600;'+catStyle+';-webkit-print-color-adjust:exact;print-color-adjust:exact;">'+esc(r.category)+'</span>'
-            +extBadge
-            +'<span style="font-size:11px;color:#6b7280;white-space:nowrap;">'+r.inspect_date+'</span>'
-            +'<span style="display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px;font-weight:600;'+statusStyle+';-webkit-print-color-adjust:exact;print-color-adjust:exact;">'+statusLabel+'</span>'
-          +'</div>'
-
-          // 본문: 좌우 2분할 (flex:1로 남은 높이 채움)
-          +'<div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4mm;min-height:0;">'
-
-            // 개선 전
-            +'<div style="display:flex;flex-direction:column;min-height:0;">'
-              +'<div style="flex-shrink:0;font-size:13px;font-weight:700;color:#0f2744;margin-bottom:2mm;padding-bottom:2mm;border-bottom:1pt solid #e8ecf0;">개선 전</div>'
-              +'<div style="flex:1;background:#f4f6f9;border-radius:3pt;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;">'+beforeImg+'</div>'
-              +noteHtml
-            +'</div>'
-
-            // 개선 후
-            +'<div style="display:flex;flex-direction:column;min-height:0;border-left:1pt solid #e8ecf0;padding-left:4mm;">'
-              +'<div style="flex-shrink:0;font-size:13px;font-weight:700;color:#0f2744;margin-bottom:2mm;padding-bottom:2mm;border-bottom:1pt solid #e8ecf0;">개선 후</div>'
-              +'<div style="flex:1;background:#f4f6f9;border-radius:3pt;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;">'+afterImg+'</div>'
-            +'</div>'
-
-          +'</div>'
-        +'</div>';
-    });
-    return html;
-  }
-
+  // 미리보기와 동일한 HTML·스타일을 그대로 인쇄 (A4 세로, 2건/장)
+  // 860px(미리보기 최대폭) 페이지를 인쇄 가능 폭 190mm(718px)에 맞춰 축소
   win.document.open();
-  win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8">'
+  win.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8">'
     +'<title>안전/환경 점검 이력</title>'
-    +'<style>'
-    +'*{box-sizing:border-box;margin:0;padding:0;font-family:\'Malgun Gothic\',\'Apple SD Gothic Neo\',\'Noto Sans KR\',sans-serif;}'
-    +'body{background:white;}'
-    +'@media print{'
-    +'  @page{size:A4 landscape;margin:15mm;}'
-    +'  body{margin:0;}'
-    +'}'
+    +'<style>'+collectInspectPdfCss()
+    +'*{-webkit-print-color-adjust:exact;print-color-adjust:exact;}'
+    +'html,body{display:block;min-height:0;margin:0;padding:0;background:white;}'
+    +'.pdf-page-wrap{width:860px;max-width:none;margin:0;zoom:0.834;break-after:page;}'
+    +'.pdf-page-wrap:last-child{break-after:auto;}'
+    +'.pdf-page{box-shadow:none;border-radius:0;}'
+    +'.pdf-record{break-inside:avoid;}'
+    +'@page{size:A4 portrait;margin:10mm;}'
     +'</style>'
     +'</head><body>'
-    +buildPages()
+    +buildInspectPdfHtml(records,false)
     +'<script>window.onload=function(){'
     +'var imgs=Array.prototype.slice.call(document.images);'
     +'Promise.all(imgs.map(function(im){return im.complete?Promise.resolve():new Promise(function(r){im.onload=im.onerror=r;});}))'
+    +'.then(function(){return document.fonts?document.fonts.ready:null;})'
     +'.then(function(){window.onafterprint=function(){window.close();};window.print();});'
     +'};<\/script>'
     +'</body></html>');
   win.document.close();
+}
+
+// 미리보기에 적용 중인 스타일(폰트·기본값·pdf-·status-)을 인쇄 창으로 복사
+function collectInspectPdfCss(){
+  var imports='',rules='';
+  Array.prototype.forEach.call(document.styleSheets,function(sheet){
+    var list;try{list=sheet.cssRules;}catch(e){return;}
+    Array.prototype.forEach.call(list,function(rule){
+      if(rule.type===CSSRule.IMPORT_RULE)imports+=rule.cssText;
+      else if(rule.type===CSSRule.STYLE_RULE&&/(^|,\s*)(\*|:root|html|body)(\s*,|$)|\.pdf-|\.status-/.test(rule.selectorText))rules+=rule.cssText;
+    });
+  });
+  return imports+rules;
 }
 
 function setInspFilter(f,btn){
