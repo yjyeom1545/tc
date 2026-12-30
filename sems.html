@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SEMS 검증 — TC 환경관리</title>
+<script>
+/* 관리자 전용 페이지: 화면이 그려지기 전에 확인 */
+(function(){
+  var u=null;try{u=JSON.parse(localStorage.getItem('tc_user')||'null');}catch(e){}
+  if(!u)location.replace('login.html');
+  else if(u.role!=='admin')location.replace('admin.html#home');
+  else return;
+  document.documentElement.style.display='none';
+})();
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
